@@ -1,0 +1,17 @@
+/* Design tokens extraídos do Figma do Arriva */
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap");
+
+:root {
+    --roxo-principal: #5B167F;   /* brand / ação */
+    --roxo-escuro: #280A46;      /* texto forte, sidebar */
+    --roxo-claro: #EBDFF0;       /* soft */
+    --fundo: #FBF6FA;            /* background */
+    --borda: #E6DDEB;
+    --superficie: #FFFFFF;
+    --texto: #280A46;
+    --texto-suave: #6F6379;
+    --fonte: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+body, button, input, textarea, select { font-family: var(--fonte); }
+body { background: var(--fundo); }

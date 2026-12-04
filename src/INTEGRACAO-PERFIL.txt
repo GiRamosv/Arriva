@@ -1,0 +1,11 @@
+ARRIVA — ATUALIZAÇÃO DA ABA MEU PERFIL
+
+1. Copie o conteúdo desta pasta src para a pasta src do seu projeto, substituindo os arquivos quando solicitado.
+2. Confira se os arquivos de imagem já existem em public/assets:
+   - public/assets/logo/logo-arriva.png
+   - public/assets/imagens/mascote.png
+3. Execute no terminal:
+   npm run dev
+
+O App.jsx registra /perfil, /favoritos, /cupons e /configuracoes.
+A aba Perfil segue a referência visual enviada. Favoritos, Cupons e Configurações possuem páginas iniciais próprias para que os links do menu não levem a âncoras inexistentes.

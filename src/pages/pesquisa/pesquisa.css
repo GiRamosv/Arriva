@@ -1,0 +1,1025 @@
+
+/* =========================================
+   ARRIVA - PÁGINA DE PESQUISA
+========================================= */
+
+/* CORES */
+
+:root {
+    --roxo-principal: #641A91;
+    --roxo-escuro: #290B43;
+    --roxo-claro: #EDE1F3;
+
+    --fundo: #FCF9FD;
+    --branco: #FFFFFF;
+
+    --texto: #21182A;
+    --texto-suave: #8A7E91;
+
+    --borda: #E9DFEC;
+}
+
+/* CONFIGURAÇÕES GERAIS */
+
+.pesquisa-layout,
+.pesquisa-layout * {
+    box-sizing: border-box;
+}
+
+.pesquisa-layout {
+    display: flex;
+    min-height: 100vh;
+    background: var(--fundo);
+    font-family: "Poppins", sans-serif;
+    color: var(--texto);
+}
+
+.pesquisa-layout button,
+.pesquisa-layout input {
+    font: inherit;
+}
+
+.pesquisa-layout button {
+    cursor: pointer;
+}
+
+/* =========================================
+   MENU LATERAL
+========================================= */
+
+.pesquisa-sidebar {
+    width: 205px;
+    min-width: 205px;
+
+    background: var(--roxo-escuro);
+
+    display: flex;
+    flex-direction: column;
+
+    padding: 25px 15px;
+
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+
+    z-index: 100;
+}
+
+/* Logo */
+
+.pesquisa-sidebar-logo {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    margin-bottom: 30px;
+}
+
+.pesquisa-sidebar-logo img {
+    width: 115px;
+    height: 115px;
+    object-fit: contain;
+}
+
+/* Navegação */
+
+.pesquisa-navigation {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.pesquisa-nav-link {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+
+    padding: 11px 12px;
+
+    color: #FFFFFF;
+    text-decoration: none;
+
+    font-size: 13px;
+
+    border-radius: 10px;
+
+    transition: background 0.2s;
+}
+
+.pesquisa-nav-link svg {
+    width: 18px;
+    height: 18px;
+    stroke-width: 1.7;
+}
+
+.pesquisa-nav-link:hover,
+.pesquisa-nav-link.active {
+    background: var(--roxo-principal);
+}
+
+/* Mascote */
+
+.pesquisa-sidebar-mascot {
+    margin-top: auto;
+    text-align: left;
+    padding-top: 20px;
+}
+
+.pesquisa-sidebar-mascot img {
+    width: 100%;
+    max-width: 145px;
+    height: 100px;
+
+    object-fit: contain;
+    object-position: left bottom;
+}
+
+.pesquisa-sidebar-mascot p {
+    color: #FFFFFF;
+    font-size: 10px;
+    font-weight: 600;
+    line-height: 1.5;
+    margin: 5px 0 0;
+}
+
+/* Botões do menu mobile */
+
+.pesquisa-sidebar-close,
+.pesquisa-mobile-menu,
+.pesquisa-overlay {
+    display: none;
+}
+
+/* =========================================
+   CONTEÚDO PRINCIPAL
+========================================= */
+
+.pesquisa-main {
+    width: calc(100% - 205px);
+    margin-left: 205px;
+
+    padding: 20px 28px 25px;
+
+    min-width: 0;
+}
+
+/* =========================================
+   CABEÇALHO
+========================================= */
+
+.pesquisa-header {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+
+    margin-bottom: 32px;
+}
+
+/* Barra de pesquisa */
+
+.pesquisa-search {
+    flex: 1;
+
+    display: flex;
+    align-items: center;
+    gap: 10px;
+
+    background: #EFE5F2;
+    border: 1px solid #E5D7EB;
+
+    border-radius: 30px;
+
+    padding: 0 15px;
+    height: 43px;
+
+    min-width: 120px;
+}
+
+.pesquisa-search svg {
+    width: 17px;
+    color: var(--roxo-escuro);
+    flex-shrink: 0;
+}
+
+.pesquisa-search input {
+    width: 100%;
+    border: none;
+    outline: none;
+    background: transparent;
+
+    font-size: 11px;
+    color: var(--texto);
+}
+
+.pesquisa-search input::placeholder {
+    color: var(--texto-suave);
+}
+
+/* Acessibilidade */
+
+.pesquisa-accessibility {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+
+    background: #FFFFFF;
+    border: 1px solid #E7D9ED;
+    border-radius: 25px;
+
+    padding: 10px 13px;
+
+    color: var(--roxo-escuro);
+    font-size: 10px;
+
+    white-space: nowrap;
+}
+
+/* Endereço */
+
+.pesquisa-location {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+
+    border: none;
+    background: transparent;
+
+    color: var(--texto);
+    font-size: 10px;
+
+    white-space: nowrap;
+}
+
+.pesquisa-location svg:first-child {
+    color: var(--roxo-principal);
+}
+
+/* Perfil */
+
+.pesquisa-profile {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+
+    border: none;
+    background: transparent;
+
+    color: var(--roxo-escuro);
+}
+
+.pesquisa-profile span {
+    width: 34px;
+    height: 34px;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    background: var(--roxo-claro);
+    color: var(--roxo-principal);
+
+    border-radius: 50%;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+/* =========================================
+   INTRODUÇÃO
+========================================= */
+
+.pesquisa-intro {
+    margin-bottom: 23px;
+}
+
+.pesquisa-intro h1 {
+    font-size: 24px;
+    color: var(--roxo-escuro);
+
+    margin: 0 0 5px;
+    font-weight: 700;
+}
+
+.pesquisa-intro p {
+    color: var(--texto-suave);
+    font-size: 11px;
+    margin: 0;
+}
+
+/* =========================================
+   TÍTULOS DAS SEÇÕES
+========================================= */
+
+.pesquisa-section-title {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    margin-bottom: 10px;
+}
+
+.pesquisa-section-title h2 {
+    font-size: 12px;
+    color: var(--roxo-escuro);
+    margin: 0;
+}
+
+.clear-searches {
+    background: none;
+    border: none;
+
+    color: var(--roxo-principal);
+    font-size: 10px;
+}
+
+/* =========================================
+   BUSCAS RECENTES
+========================================= */
+
+.recent-searches {
+    margin-bottom: 23px;
+}
+
+.recent-search-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.recent-search-item {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+
+    padding: 7px 11px;
+
+    background: #FFFFFF;
+    border: 1px solid var(--borda);
+    border-radius: 20px;
+
+    color: #665A6D;
+    font-size: 10px;
+
+    transition: border 0.2s;
+}
+
+.recent-search-item:hover {
+    border-color: var(--roxo-principal);
+}
+
+.recent-search-item svg:first-child {
+    color: var(--texto-suave);
+}
+
+.recent-search-item svg:last-child {
+    color: #A99CAD;
+}
+
+.no-recent-searches {
+    color: var(--texto-suave);
+    font-size: 10px;
+}
+
+/* =========================================
+   FILTROS
+========================================= */
+
+.pesquisa-filters {
+    margin-bottom: 26px;
+}
+
+.filter-heading {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+
+    color: var(--roxo-escuro);
+    font-size: 11px;
+    font-weight: 600;
+
+    margin-bottom: 11px;
+}
+
+.filter-heading svg {
+    color: var(--roxo-principal);
+}
+
+.filter-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 9px;
+}
+
+.filter-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+
+    padding: 8px 13px;
+
+    border: 1px solid #E5DCE9;
+    border-radius: 20px;
+
+    background: #FFFFFF;
+
+    color: #665A6D;
+    font-size: 10px;
+
+    transition: all 0.2s;
+}
+
+.filter-button:hover {
+    border-color: var(--roxo-principal);
+    color: var(--roxo-principal);
+}
+
+.filter-button.filter-active {
+    background: var(--roxo-principal);
+    border-color: var(--roxo-principal);
+    color: #FFFFFF;
+}
+
+/* =========================================
+   RESULTADOS
+========================================= */
+
+.pesquisa-results {
+    margin-bottom: 35px;
+}
+
+.results-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+
+    margin-bottom: 15px;
+}
+
+.results-heading h2 {
+    font-size: 16px;
+    color: var(--roxo-escuro);
+    margin: 0 0 5px;
+}
+
+.results-heading p {
+    font-size: 10px;
+    color: var(--texto-suave);
+    margin: 0;
+}
+
+/* Organização em duas colunas */
+
+.results-content {
+    display: grid;
+    grid-template-columns: minmax(0, 1.7fr) minmax(220px, 0.8fr);
+    gap: 22px;
+
+    align-items: start;
+}
+
+/* =========================================
+   LISTA DE PRATOS
+========================================= */
+
+.results-products {
+    min-width: 0;
+}
+
+.results-products > h3,
+.related-results > h3 {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+
+    color: var(--roxo-escuro);
+    font-size: 12px;
+
+    margin: 0 0 10px;
+}
+
+.results-products > h3 svg,
+.related-results > h3 svg {
+    color: var(--roxo-principal);
+}
+
+/* Card de produto */
+
+.search-product-card {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+
+    background: #FFFFFF;
+
+    border: 1px solid #E9DFEC;
+    border-radius: 13px;
+
+    padding: 10px;
+
+    margin-bottom: 10px;
+
+    min-height: 105px;
+
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.search-product-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(41, 11, 67, 0.07);
+}
+
+/* Imagem */
+
+.search-product-image {
+    width: 82px;
+    height: 82px;
+
+    border-radius: 10px;
+
+    object-fit: cover;
+    flex-shrink: 0;
+}
+
+/* Informações */
+
+.search-product-info {
+    flex: 1;
+    min-width: 0;
+
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+}
+
+.search-product-info h4 {
+    color: var(--roxo-escuro);
+    font-size: 12px;
+
+    margin: 0 0 4px;
+}
+
+.search-product-info p {
+    color: var(--texto-suave);
+    font-size: 9px;
+    line-height: 1.5;
+
+    margin: 0 0 4px;
+}
+
+.search-product-category {
+    color: var(--roxo-principal);
+    font-size: 8px;
+
+    margin-bottom: 4px;
+}
+
+.search-product-info strong {
+    color: var(--roxo-escuro);
+    font-size: 12px;
+}
+
+/* Botão de adicionar */
+
+.search-add-button {
+    width: 33px;
+    height: 33px;
+
+    min-width: 33px;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    border: none;
+    border-radius: 50%;
+
+    background: var(--roxo-principal);
+    color: #FFFFFF;
+
+    transition: background 0.2s;
+}
+
+.search-add-button:hover {
+    background: var(--roxo-escuro);
+}
+
+.search-add-button.search-added {
+    background: #75A989;
+}
+
+.search-add-button:disabled {
+    cursor: default;
+}
+
+/* =========================================
+   RESTAURANTES RELACIONADOS
+========================================= */
+
+.related-results {
+    min-width: 0;
+}
+
+/* Card do restaurante */
+
+.restaurant-card {
+    background: #FFFFFF;
+
+    border: 1px solid var(--borda);
+    border-radius: 13px;
+
+    overflow: hidden;
+}
+
+/* Imagem do restaurante */
+
+.restaurant-image-container {
+    height: 112px;
+    position: relative;
+}
+
+.restaurant-image-container img {
+    width: 100%;
+    height: 100%;
+
+    display: block;
+    object-fit: cover;
+}
+
+.restaurant-rating {
+    position: absolute;
+    top: 9px;
+    right: 9px;
+
+    display: flex;
+    align-items: center;
+    gap: 4px;
+
+    background: #FFFFFF;
+    color: var(--roxo-escuro);
+
+    padding: 5px 7px;
+    border-radius: 15px;
+
+    font-size: 9px;
+    font-weight: 700;
+}
+
+.restaurant-rating svg {
+    color: #E4A83D;
+}
+
+/* Informações */
+
+.restaurant-information {
+    padding: 12px;
+}
+
+.restaurant-title-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+}
+
+.restaurant-title-row h4 {
+    color: var(--roxo-escuro);
+    font-size: 12px;
+    margin: 0 0 3px;
+}
+
+.restaurant-title-row span {
+    color: var(--texto-suave);
+    font-size: 9px;
+}
+
+.restaurant-favorite {
+    border: none;
+    background: transparent;
+    color: var(--roxo-principal);
+}
+
+.restaurant-favorite.favorite-active {
+    color: #D987A9;
+}
+
+.restaurant-information > p {
+    color: var(--texto-suave);
+    font-size: 9px;
+    margin: 10px 0;
+}
+
+/* Link do restaurante */
+
+.restaurant-link {
+    display: block;
+
+    padding: 9px;
+
+    border: 1px solid #E7D9ED;
+    border-radius: 8px;
+
+    color: var(--roxo-escuro);
+    text-decoration: none;
+
+    font-size: 10px;
+    font-weight: 600;
+
+    transition: all 0.2s;
+}
+
+.restaurant-link:hover {
+    background: var(--roxo-claro);
+    border-color: var(--roxo-principal);
+}
+
+/* =========================================
+   CATEGORIAS RELACIONADAS
+========================================= */
+
+.related-categories {
+    margin-top: 20px;
+}
+
+.related-categories h3 {
+    color: var(--roxo-escuro);
+    font-size: 12px;
+    margin: 0 0 10px;
+}
+
+.related-categories button {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+
+    background: #FFFFFF;
+    border: 1px solid var(--borda);
+    border-radius: 20px;
+
+    padding: 7px 12px;
+
+    color: #665A6D;
+    font-size: 10px;
+}
+
+/* =========================================
+   RESULTADO VAZIO
+========================================= */
+
+.pesquisa-empty {
+    padding: 45px 20px;
+
+    background: #FFFFFF;
+    border: 1px solid var(--borda);
+    border-radius: 13px;
+
+    text-align: center;
+}
+
+.pesquisa-empty svg {
+    color: var(--roxo-principal);
+}
+
+.pesquisa-empty h3 {
+    color: var(--roxo-escuro);
+    font-size: 14px;
+}
+
+.pesquisa-empty p {
+    color: var(--texto-suave);
+    font-size: 10px;
+}
+
+/* =========================================
+   RODAPÉ
+========================================= */
+
+.pesquisa-footer {
+    display: flex;
+    justify-content: space-between;
+    gap: 15px;
+
+    border-top: 1px solid var(--borda);
+
+    padding-top: 17px;
+
+    color: var(--texto-suave);
+    font-size: 9px;
+}
+
+/* =========================================
+   RESPONSIVIDADE
+========================================= */
+
+/* Notebooks menores */
+
+@media (max-width: 1100px) {
+
+    .pesquisa-sidebar {
+        width: 175px;
+        min-width: 175px;
+    }
+
+    .pesquisa-main {
+        width: calc(100% - 175px);
+        margin-left: 175px;
+        padding: 20px;
+    }
+
+    .pesquisa-header {
+        gap: 9px;
+    }
+
+    .results-content {
+        grid-template-columns: minmax(0, 1.5fr) minmax(190px, 0.8fr);
+        gap: 14px;
+    }
+
+}
+
+/* Tablets */
+
+@media (max-width: 850px) {
+
+    .pesquisa-location span {
+        display: none;
+    }
+
+    .results-content {
+        grid-template-columns: 1fr;
+    }
+
+    .related-results {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+    }
+
+    .related-results > h3 {
+        grid-column: 1 / -1;
+    }
+
+    .related-categories {
+        margin-top: 0;
+    }
+
+}
+
+/* Celulares */
+
+@media (max-width: 650px) {
+
+    .pesquisa-sidebar {
+        width: 245px;
+        min-width: 245px;
+
+        transform: translateX(-100%);
+        transition: transform 0.3s ease;
+    }
+
+    .pesquisa-sidebar.pesquisa-sidebar-open {
+        transform: translateX(0);
+    }
+
+    .pesquisa-sidebar-close {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+
+        position: absolute;
+        right: 12px;
+        top: 12px;
+
+        width: 32px;
+        height: 32px;
+
+        border: none;
+        border-radius: 50%;
+
+        background: rgba(255, 255, 255, 0.12);
+        color: #FFFFFF;
+    }
+
+    .pesquisa-overlay {
+        display: block;
+
+        position: fixed;
+        inset: 0;
+
+        background: rgba(0, 0, 0, 0.4);
+
+        border: none;
+        z-index: 90;
+    }
+
+    .pesquisa-main {
+        width: 100%;
+        margin-left: 0;
+        padding: 15px;
+    }
+
+    .pesquisa-header {
+        flex-wrap: wrap;
+        margin-bottom: 22px;
+    }
+
+    .pesquisa-mobile-menu {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+
+        width: 38px;
+        height: 38px;
+
+        background: var(--roxo-escuro);
+        color: #FFFFFF;
+
+        border: none;
+        border-radius: 9px;
+    }
+
+    .pesquisa-search {
+        order: 2;
+        flex-basis: 100%;
+    }
+
+    .pesquisa-accessibility {
+        margin-left: auto;
+    }
+
+    .pesquisa-location {
+        display: none;
+    }
+
+    .pesquisa-intro h1 {
+        font-size: 21px;
+    }
+
+    .results-content {
+        grid-template-columns: 1fr;
+    }
+
+    .related-results {
+        display: block;
+    }
+
+    .related-categories {
+        margin-top: 18px;
+    }
+
+    .search-product-card {
+        gap: 9px;
+        padding: 8px;
+    }
+
+    .search-product-image {
+        width: 72px;
+        height: 72px;
+    }
+
+    .search-product-info h4 {
+        font-size: 11px;
+    }
+
+    .search-product-info p {
+        font-size: 8px;
+    }
+
+    .filter-list {
+        gap: 7px;
+    }
+
+    .filter-button {
+        padding: 7px 10px;
+        font-size: 9px;
+    }
+
+    .pesquisa-footer {
+        flex-direction: column;
+        gap: 5px;
+    }
+
+}
+
+/* Celulares pequenos */
+
+@media (max-width: 380px) {
+
+    .pesquisa-main {
+        padding: 12px;
+    }
+
+    .pesquisa-accessibility {
+        padding: 8px;
+        font-size: 9px;
+    }
+
+    .pesquisa-intro h1 {
+        font-size: 19px;
+    }
+
+    .search-product-image {
+        width: 62px;
+        height: 62px;
+    }
+
+}

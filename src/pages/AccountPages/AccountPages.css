@@ -1,0 +1,32 @@
+
+.account-app { min-height:100vh; display:flex; background:#FCF9FD; color:#29163A; font-family:"Poppins",sans-serif; }
+.account-sidebar { position:fixed; inset:0 auto 0 0; width:205px; min-width:205px; padding:25px 15px 20px; display:flex; flex-direction:column; background:#290B43; color:#fff; }
+.account-logo { display:flex; justify-content:center; margin-bottom:30px; }
+.account-logo img { width:115px; height:115px; object-fit:contain; }
+.account-sidebar nav { display:flex; flex-direction:column; gap:8px; }
+.account-nav-link { display:flex; align-items:center; gap:12px; min-height:40px; padding:10px 12px; color:#fff; text-decoration:none; font-size:12px; border-radius:10px; }
+.account-nav-link:hover,.account-nav-link.active { background:#641A91; }
+.account-mascot { margin-top:auto; text-align:center; }
+.account-mascot img { width:100%; max-width:145px; height:100px; object-fit:contain; }
+.account-mascot p { font-size:10px; font-weight:600; }
+.account-main { width:calc(100% - 205px); margin-left:205px; padding:25px 30px; }
+.account-topbar { display:flex; justify-content:space-between; margin-bottom:35px; }
+.account-topbar a { color:#641A91; text-decoration:none; font-size:11px; }
+.account-back { display:flex; align-items:center; gap:7px; }
+.account-main h1 { color:#290B43; font:700 26px "Montserrat",sans-serif; }
+.account-description { color:#817986; font-size:12px; margin:7px 0 24px; }
+.account-content { display:grid; gap:14px; max-width:1000px; }
+.account-empty,.account-coupon,.account-setting { padding:25px; background:#fff; border:1px solid #E8E1EA; border-radius:15px; }
+.account-empty { text-align:center; display:flex; flex-direction:column; align-items:center; gap:10px; padding:55px 20px; }
+.account-empty svg { color:#641A91; }
+.account-empty h2 { color:#290B43; font-size:18px; }
+.account-empty p,.account-setting p,.account-coupon p { color:#817986; font-size:11px; }
+.account-empty a,.account-setting a,.account-setting button { margin-top:8px; padding:10px 16px; border:0; border-radius:22px; background:#641A91; color:#fff; text-decoration:none; font-size:10px; cursor:pointer; }
+.account-coupon { display:flex; justify-content:space-between; align-items:center; background:#F2EAF6; }
+.account-coupon span { color:#641A91; font-size:9px; font-weight:700; letter-spacing:.6px; }
+.account-coupon h2 { margin:5px 0; color:#290B43; font-size:22px; }
+.account-coupon strong { padding:10px 15px; border:1px dashed #641A91; border-radius:8px; color:#641A91; font-size:12px; }
+.account-setting { display:flex; justify-content:space-between; align-items:center; gap:15px; }
+.account-setting h2 { margin-bottom:5px; color:#290B43; font-size:14px; }
+@media(max-width:1100px) { .account-sidebar { width:175px; min-width:175px; } .account-main { width:calc(100% - 175px); margin-left:175px; padding:20px; } }
+@media(max-width:650px) { .account-sidebar { display:none; } .account-main { width:100%; margin:0; padding:18px; } .account-topbar { margin-bottom:25px; } .account-coupon,.account-setting { align-items:flex-start; flex-direction:column; } }
