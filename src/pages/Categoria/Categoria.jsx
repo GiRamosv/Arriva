@@ -10,7 +10,7 @@ import { useApi } from "../../utils/useApi";
 import { useFavoritos } from "../../utils/favoritos";
 import { categorias } from "../../utils/categorias";
 import { corDoTema, moeda } from "../../utils/formatar";
-import { imagemLoja } from "../../utils/enriquecer";
+import { imagemLoja, lojaDisponivel } from "../../utils/enriquecer";
 
 // Página de uma categoria: /categoria/:slug
 export default function Categoria() {
@@ -41,11 +41,11 @@ export default function Categoria() {
 
     const lojaDe = (p) => lojasTema.find((l) => l.id === p.lojaId);
     const maisPedidos = produtos
-        .filter((p) => p.disponivel && lojaDe(p)?.disponivel)
+        .filter((p) => p.disponivel && lojaDisponivel(lojaDe(p)))
         .sort((a, b) => (lojaDe(b)?.avaliacao || 0) - (lojaDe(a)?.avaliacao || 0))
         .slice(0, 4);
     const menor = produtos.length ? Math.min(...produtos.map((p) => (p.opcoes.length ? Math.min(...p.opcoes.map((o) => o.preco)) : p.preco))) : 0;
-    const destaque = [...lojas].filter((l) => l.disponivel).sort((a, b) => b.avaliacao - a.avaliacao)[0];
+    const destaque = [...lojas].filter(lojaDisponivel).sort((a, b) => b.avaliacao - a.avaliacao)[0];
 
     function aoAdicionar(p) {
         if (p.opcoes.length || p.adicionais.length) navigate(`/produto/${p.id}`);

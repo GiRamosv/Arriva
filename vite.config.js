@@ -2,8 +2,8 @@ import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 
 export default defineConfig({
-    // O projeto é publicado em https://<usuario>.github.io/Arriva/
-    base: "/Arriva/",
+    // O app é publicado na raiz do domínio.
+    base: "/",
     plugins: [react()],
     server: {
         port: 5173,

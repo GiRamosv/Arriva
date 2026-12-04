@@ -7,7 +7,7 @@ import { api } from "../../services/api";
 import { useApi } from "../../utils/useApi";
 import { useFavoritos } from "../../utils/favoritos";
 import { corDoTema } from "../../utils/formatar";
-import { imagemLoja, tempoMaximo } from "../../utils/enriquecer";
+import { imagemLoja, tempoMaximo, lojaDisponivel } from "../../utils/enriquecer";
 
 const FILTROS = ["Todos", "Aberto agora", "Entrega grátis", "Até 40 min"];
 
@@ -23,11 +23,11 @@ export default function Restaurantes() {
     const lojas = (lojasReq.dados || []).filter((l) =>
         (!temaId || l.temaId === temaId) &&
         (filtro === "Todos" ||
-            (filtro === "Aberto agora" && l.disponivel) ||
+            (filtro === "Aberto agora" && lojaDisponivel(l)) ||
             (filtro === "Entrega grátis" && l.taxaEntrega === 0) ||
             (filtro === "Até 40 min" && tempoMaximo(l.tempoEntrega) <= 40)));
 
-    const destaque = [...lojas].filter((l) => l.disponivel).sort((a, b) => b.avaliacao - a.avaliacao)[0];
+    const destaque = [...lojas].filter(lojaDisponivel).sort((a, b) => b.avaliacao - a.avaliacao)[0];
 
     return (
         <AppLayout>

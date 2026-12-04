@@ -2,7 +2,7 @@ import { HashRouter, Routes, Route, Navigate } from "react-router-dom";
 
 // Contextos
 import { CartProvider } from "./context/CartContext";
-import { AuthProvider, useAuth } from "./context/AuthContext";
+import { AuthProvider } from "./context/AuthContext";
 import RotaProtegida from "./components/RotaProtegida";
 
 // Páginas de autenticação
@@ -29,11 +29,16 @@ import Acompanhar from "./pages/Acompanhar/Acompanhar";
 import Configuracoes from "./pages/Configuracoes/Configuracoes";
 import Conta from "./pages/Conta/Conta";
 
-// "/" leva para a Home se já estiver logado, senão para o login
-function Inicio() {
-  const { usuario } = useAuth();
-  return <Navigate to={usuario ? "/home" : "/login"} replace />;
-}
+import {
+  PainelDashboard,
+  PainelPedidos,
+  PainelProdutos,
+  PainelProdutoForm,
+  PainelCategorias,
+  PainelMinhaLoja,
+  PainelDisponibilidade,
+  PainelRelatorios,
+} from "./pages/PainelLoja/PainelLoja";
 
 function App() {
   return (
@@ -41,14 +46,15 @@ function App() {
       <CartProvider>
         <HashRouter>
           <Routes>
-            <Route path="/" element={<Inicio />} />
+            {/* Página inicial: Login */}
+            <Route path="/" element={<Navigate to="/login" replace />} />
 
-            {/* Públicas */}
+            {/* Páginas públicas */}
             <Route path="/login" element={<Login />} />
             <Route path="/cadastro" element={<Cadastro />} />
             <Route path="/recuperar-senha" element={<RecuperarSenha />} />
 
-            {/* Exigem login */}
+            {/* Páginas que exigem login */}
             <Route element={<RotaProtegida />}>
               <Route path="/home" element={<Home />} />
               <Route path="/pesquisa" element={<Pesquisa />} />
@@ -68,9 +74,42 @@ function App() {
               <Route path="/favoritos" element={<Favoritos />} />
               <Route path="/cupons" element={<Cupons />} />
               <Route path="/configuracoes" element={<Configuracoes />} />
+
+              {/* Painel da loja */}
+              <Route path="/loja/painel" element={<PainelDashboard />} />
+              <Route path="/loja/painel/pedidos" element={<PainelPedidos />} />
+              <Route
+                path="/loja/painel/produtos"
+                element={<PainelProdutos />}
+              />
+              <Route
+                path="/loja/painel/produtos/novo"
+                element={<PainelProdutoForm />}
+              />
+              <Route
+                path="/loja/painel/produtos/:id"
+                element={<PainelProdutoForm />}
+              />
+              <Route
+                path="/loja/painel/categorias"
+                element={<PainelCategorias />}
+              />
+              <Route
+                path="/loja/painel/minha-loja"
+                element={<PainelMinhaLoja />}
+              />
+              <Route
+                path="/loja/painel/disponibilidade"
+                element={<PainelDisponibilidade />}
+              />
+              <Route
+                path="/loja/painel/relatorios"
+                element={<PainelRelatorios />}
+              />
             </Route>
 
-            <Route path="*" element={<Navigate to="/" replace />} />
+            {/* Rotas desconhecidas voltam para o Login */}
+            <Route path="*" element={<Navigate to="/login" replace />} />
           </Routes>
         </HashRouter>
       </CartProvider>

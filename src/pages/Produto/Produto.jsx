@@ -7,7 +7,7 @@ import { useCart } from "../../context/CartContext";
 import { api } from "../../services/api";
 import { useApi } from "../../utils/useApi";
 import { moeda } from "../../utils/formatar";
-import { imagemProduto, categoriaProduto, extrasProduto } from "../../utils/enriquecer";
+import { imagemProduto, categoriaProduto, extrasProduto, lojaDisponivel } from "../../utils/enriquecer";
 
 const MAX_ADICIONAIS = 3;
 const MAX_OBS = 140;
@@ -52,7 +52,7 @@ function Detalhe({ produto, loja, irmaos }) {
     const [quantidade, setQuantidade] = useState(editando?.quantidade || 1);
 
     const unitario = (opcao ? opcao.preco : produto.preco) + adicionais.reduce((s, a) => s + a.preco, 0);
-    const bloqueado = !produto.disponivel || !loja.disponivel;
+    const bloqueado = !produto.disponivel || !lojaDisponivel(loja);
     const precosDiferem = new Set(produto.opcoes.map((o) => o.preco)).size > 1;
 
     function alternar(a) {

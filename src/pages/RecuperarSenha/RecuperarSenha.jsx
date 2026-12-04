@@ -1,5 +1,6 @@
 
 import { useState } from "react";
+import { Link } from "react-router-dom";
 import { Mail } from "lucide-react";
 
 import AuthSidebar from "../../components/Authsidebar";
@@ -33,11 +34,11 @@ export default function RecuperarSenha() {
                 {/* Navegação superior */}
                 <div className="auth-topbar">
 
-                    <a href={`${import.meta.env.BASE_URL}login`}>
+                    <Link to="/login">
                         ← Voltar ao início
-                    </a>
+                    </Link>
 
-                    <a href="#ajuda">
+                    <a href="mailto:suporte@arriva.com">
                         Precisa de ajuda?
                     </a>
 
@@ -111,9 +112,9 @@ export default function RecuperarSenha() {
                     {/* Voltar ao login */}
                     <div className="recovery-back">
 
-                        <a href={`${import.meta.env.BASE_URL}login`} className="auth-link">
+                        <Link to="/login" className="auth-link">
                             ← Voltar para o login
-                        </a>
+                        </Link>
 
                     </div>
 
@@ -136,9 +137,9 @@ export default function RecuperarSenha() {
                 {/* Rodapé */}
                 <footer className="auth-footer">
 
-                    <a href="#privacidade">Privacidade</a>
+                    <a href="#privacidade" onClick={(event) => event.preventDefault()}>Privacidade</a>
 
-                    <a href="#termos">Termos de uso</a>
+                    <a href="#termos" onClick={(event) => event.preventDefault()}>Termos de uso</a>
 
                 </footer>
 

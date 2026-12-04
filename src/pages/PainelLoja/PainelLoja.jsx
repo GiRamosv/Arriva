@@ -8,7 +8,7 @@ import {
 import { api } from "../../services/api";
 import { useApi } from "../../utils/useApi";
 import { moeda } from "../../utils/formatar";
-import { imagemLoja, imagemProduto, lojaDisponivel } from "../../utils/enriquecer";
+import { CHAVE_DISPONIBILIDADE_LOJAS, imagemLoja, imagemProduto, lojaDisponivel } from "../../utils/enriquecer";
 import "./PainelLoja.css";
 
 const STORE_ID = "arriva-loja-id";
@@ -248,7 +248,7 @@ export function PainelMinhaLoja() {
 export function PainelDisponibilidade() {
     const { loja, produtos }=useCatalogoLoja();const [aberta,setAberta]=useState(()=>lojaDisponivel(loja));const [carregada,setCarregada]=useState(false);const [limite,setLimite]=useState("20");const [pausa,setPausa]=useState("");const [msg,setMsg]=useState("");
     useEffect(()=>{if(!loja||carregada)return;setAberta(lojaDisponivel(loja));const cfg=lerJson("arriva-disponibilidade-config",{})[String(loja.id)]||{};setLimite(cfg.limite||"20");setPausa(cfg.pausa||"");setCarregada(true);},[loja,carregada]);
-    function salvar(){const map=lerJson("arriva-disponibilidade-lojas",{});map[String(loja?.id||1)]=aberta;const configs=lerJson("arriva-disponibilidade-config",{});configs[String(loja?.id||1)]={limite,pausa};if(gravarJson("arriva-disponibilidade-lojas",map)&&gravarJson("arriva-disponibilidade-config",configs)){setMsg(aberta?"Sua loja está marcada como aberta neste navegador.":"Sua loja foi pausada neste navegador.");setTimeout(()=>setMsg(""),2400);}}
+    function salvar(){const map=lerJson(CHAVE_DISPONIBILIDADE_LOJAS,{});map[String(loja?.id||1)]=aberta;const configs=lerJson("arriva-disponibilidade-config",{});configs[String(loja?.id||1)]={limite,pausa};if(gravarJson(CHAVE_DISPONIBILIDADE_LOJAS,map)&&gravarJson("arriva-disponibilidade-config",configs)){setMsg(aberta?"Sua loja está marcada como aberta neste navegador.":"Sua loja foi pausada neste navegador.");setTimeout(()=>setMsg(""),2400);}}
     return <PainelLayout><div className="painel-content"><Titulo titulo="Disponibilidade" texto="Controle quando a loja aceita novos pedidos." />
         <section className={`painel-aberta ${aberta?"sim":"nao"}`}><div><small>STATUS DA LOJA</small><h2>{aberta?"Sua loja está aberta":"Sua loja está pausada"}</h2><p>{aberta?"Clientes podem encontrar sua loja e fazer pedidos.":"Clientes não podem iniciar novos pedidos enquanto estiver pausada."}</p></div><button className="pg-botao claro" onClick={()=>setAberta((x)=>!x)}>{aberta?"Pausar loja":"Abrir loja"}</button></section>
         <div className="painel-categoria-grid"><section className="painel-card"><h2>Pausar novos pedidos</h2><p>Defina uma pausa para organizar a operação da loja.</p><label className="painel-label">Duração da pausa<select value={pausa} onChange={(e)=>setPausa(e.target.value)}><option value="">Sem pausa programada</option><option>15 minutos</option><option>30 minutos</option><option>1 hora</option><option>Até reabrir manualmente</option></select></label><label className="painel-label">Limite de pedidos simultâneos<input type="number" min="1" value={limite} onChange={(e)=>setLimite(e.target.value)} /></label></section>

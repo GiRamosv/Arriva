@@ -1,11 +1,31 @@
 // Completa os dados da API com o que o design (Figma) mostra.
 // Quando o back-end passar a enviar esses campos, eles têm prioridade
 // (ver docs/CONTRATO-API.md). Até lá, usamos estes valores de apoio.
-import { imagemDoTema } from "./formatar";
+import { assetUrl, imagemDoTema } from "./formatar";
 
 const sem = (t) => String(t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 
 export const slug = (t) => sem(t).replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+
+// Versão separada para não reutilizar estados locais antigos que podem estar desatualizados.
+export const CHAVE_DISPONIBILIDADE_LOJAS = "arriva-disponibilidade-lojas-v2";
+
+export function lojaDisponivel(loja) {
+    if (!loja) return false;
+
+    try {
+        const sobrescritas = JSON.parse(localStorage.getItem(CHAVE_DISPONIBILIDADE_LOJAS) || "{}");
+        const disponibilidade = sobrescritas[String(loja.id)];
+        if (typeof disponibilidade === "boolean") return disponibilidade;
+    } catch {
+        // Se o armazenamento estiver indisponível, conserva o status recebido da API.
+    }
+
+    // A API atual envia `aberta`. Se os campos documentados estiverem ausentes,
+    // não presumimos disponibilidade.
+    const status = loja.disponivel ?? loja.aberta;
+    return status === true;
+}
 
 // ---------- Imagens (fotos do Figma em /public/assets/figma) ----------
 const FOTOS_PRODUTO = new Set([
@@ -19,15 +39,15 @@ const FOTOS_PRODUTO = new Set([
 const FOTOS_LOJA = new Set(["burger-hub","doce-encontro","jukebox-cafe","padaria-bella","verde-vida"]);
 
 export function imagemProduto(produto, temaId) {
-    if (produto?.imagem) return produto.imagem;
+    if (produto?.imagem) return assetUrl(produto.imagem);
     const s = slug(produto?.nome);
-    return FOTOS_PRODUTO.has(s) ? `/assets/figma/produtos/${s}.jpg` : imagemDoTema(temaId);
+    return FOTOS_PRODUTO.has(s) ? assetUrl(`/assets/figma/produtos/${s}.jpg`) : imagemDoTema(temaId);
 }
 
 export function imagemLoja(loja) {
-    if (loja?.imagem) return loja.imagem;
+    if (loja?.imagem) return assetUrl(loja.imagem);
     const s = slug(loja?.nome);
-    return FOTOS_LOJA.has(s) ? `/assets/figma/lojas/${s}.jpg` : imagemDoTema(loja?.temaId);
+    return FOTOS_LOJA.has(s) ? assetUrl(`/assets/figma/lojas/${s}.jpg`) : imagemDoTema(loja?.temaId);
 }
 
 // ---------- Categoria do produto dentro do cardápio ----------

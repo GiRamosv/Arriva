@@ -1,7 +1,7 @@
 
 import { useState } from "react";
 import { Eye, EyeOff, CheckCircle } from "lucide-react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
 import AuthSidebar from "../../components/Authsidebar";
 import { salvarVisao, modoParaCadastro } from "../../utils/visao";
@@ -89,9 +89,9 @@ function finalizarCadastro() {
 
                 <div className="auth-topbar">
 
-                    <a href={`${import.meta.env.BASE_URL}login`}>← Voltar ao início</a>
+                    <Link to="/">← Voltar ao início</Link>
 
-                    <a href="#ajuda">Precisa de ajuda?</a>
+                    <a href="mailto:suporte@arriva.com">Precisa de ajuda?</a>
 
                 </div>
 
@@ -261,9 +261,9 @@ function finalizarCadastro() {
 
                                 <p className="terms-text">
                                     Ao criar sua conta, você concorda com os
-                                    <a href="#termos"> Termos de uso </a>
+                                    <a href="#termos" onClick={(event) => event.preventDefault()}> Termos de uso </a>
                                     e a
-                                    <a href="#privacidade"> Política de privacidade </a>
+                                    <a href="#privacidade" onClick={(event) => event.preventDefault()}> Política de privacidade </a>
                                     do Arriva.
                                 </p>
 
@@ -280,9 +280,9 @@ function finalizarCadastro() {
 
                                 <p>Já tem uma conta?</p>
 
-                                <a href={`${import.meta.env.BASE_URL}login`} className="auth-link">
+                                <Link to="/login" className="auth-link">
                                     Entrar
-                                </a>
+                                </Link>
 
                             </div>
 
@@ -471,7 +471,7 @@ function finalizarCadastro() {
 
                             <button
                                 className="auth-primary-button"
-                                onClick={() => window.location.href = `${import.meta.env.BASE_URL}login`}
+                                onClick={() => navigate("/login", { replace: true })}
                             >
                                 Ir para o login
                             </button>
@@ -484,9 +484,9 @@ function finalizarCadastro() {
 
                 <footer className="auth-footer">
 
-                    <a href="#privacidade">Privacidade</a>
+                    <a href="#privacidade" onClick={(event) => event.preventDefault()}>Privacidade</a>
 
-                    <a href="#termos">Termos de uso</a>
+                    <a href="#termos" onClick={(event) => event.preventDefault()}>Termos de uso</a>
 
                 </footer>
 

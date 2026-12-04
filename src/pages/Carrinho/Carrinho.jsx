@@ -7,7 +7,7 @@ import { useCart } from "../../context/CartContext";
 import { api } from "../../services/api";
 import { useApi } from "../../utils/useApi";
 import { moeda } from "../../utils/formatar";
-import { imagemProduto, extrasLoja } from "../../utils/enriquecer";
+import { imagemProduto, extrasLoja, lojaDisponivel } from "../../utils/enriquecer";
 import { calcularTotais } from "../../utils/totais";
 import { lerEndereco, salvarEndereco } from "../../utils/endereco";
 
@@ -157,7 +157,7 @@ export default function Carrinho() {
                         {t.desconto > 0 && <div className="linha desconto"><span>Desconto · {aplicado}</span><span>− {moeda(t.desconto)}</span></div>}
                         <div className="linha-total"><span>Total</span><strong>{moeda(t.total)}</strong></div>
 
-                        <button className="pg-botao largo" disabled={loja?.disponivel === false || subtotal < (extras?.pedidoMinimo ?? 0)} onClick={() => navigate("/checkout")}>
+                        <button className="pg-botao largo" disabled={Boolean(loja && !lojaDisponivel(loja)) || subtotal < (extras?.pedidoMinimo ?? 0)} onClick={() => navigate("/checkout")}>
                             Ir para o pagamento →
                         </button>
                         {subtotal < (extras?.pedidoMinimo ?? 0) && <p className="nota">Pedido mínimo de {moeda(extras.pedidoMinimo)}. Faltam {moeda(extras.pedidoMinimo - subtotal)}.</p>}

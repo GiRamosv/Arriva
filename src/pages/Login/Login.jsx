@@ -1,6 +1,6 @@
 
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { Eye, EyeOff } from "lucide-react";
 import { useAuth } from "../../context/AuthContext";
 
@@ -43,9 +43,9 @@ export default function Login() {
                 {/* Links superiores */}
                 <div className="auth-topbar">
 
-                    <a href={`${import.meta.env.BASE_URL}login`}>
+                    <Link to="/">
                         ← Voltar ao início
-                    </a>
+                    </Link>
 
                     <a href="mailto:suporte@arriva.com">
                         Precisa de ajuda?
@@ -130,9 +130,9 @@ export default function Login() {
                                 <span>Manter conectado</span>
                             </label>
 
-                            <a href={`${import.meta.env.BASE_URL}recuperar-senha`} className="auth-link">
+                            <Link to="/recuperar-senha" className="auth-link">
                                 Esqueci minha senha
-                            </a>
+                            </Link>
 
                         </div>
 
@@ -177,9 +177,9 @@ export default function Login() {
 
                         <p>Ainda não tem uma conta?</p>
 
-                        <a href={`${import.meta.env.BASE_URL}cadastro`} className="auth-link">
+                        <Link to="/cadastro" className="auth-link">
                             Cadastre-se
-                        </a>
+                        </Link>
 
                     </div>
 
@@ -188,8 +188,8 @@ export default function Login() {
                 {/* Rodapé */}
                 <footer className="auth-footer">
 
-                    <a href="#privacidade">Privacidade</a>
-                    <a href="#termos">Termos de uso</a>
+                    <a href="#privacidade" onClick={(event) => event.preventDefault()}>Privacidade</a>
+                    <a href="#termos" onClick={(event) => event.preventDefault()}>Termos de uso</a>
 
                 </footer>
 

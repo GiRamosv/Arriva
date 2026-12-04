@@ -27,7 +27,7 @@ import { useAdicionar } from "../../components/useAdicionar";
 import { api } from "../../services/api";
 import { useApi } from "../../utils/useApi";
 import { moeda, imagemDoTema, corDoTema } from "../../utils/formatar";
-import { imagemLoja, imagemProduto } from "../../utils/enriquecer";
+import { imagemLoja, imagemProduto, lojaDisponivel } from "../../utils/enriquecer";
 import { useAuth } from "../../context/AuthContext";
 import { useCart } from "../../context/CartContext";
 
@@ -77,7 +77,7 @@ export default function Home() {
       const loja = lojaDe(produto);
       return (
         loja &&
-        loja.disponivel &&
+        lojaDisponivel(loja) &&
         produto.disponivel &&
         (categoriaSelecionada === "Todas" || loja.temaId === categoriaSelecionada)
       );
@@ -373,6 +373,9 @@ export default function Home() {
           </div>
 
           <div className="lojas-grid">
+            {lojasReq.carregando && <p className="pg-estado">Carregando restaurantes...</p>}
+            {lojasReq.erro && <p className="pg-estado erro">Não foi possível carregar os restaurantes. ({lojasReq.erro})</p>}
+            {!lojasReq.carregando && !lojasReq.erro && lojasFiltradas.length === 0 && <p className="pg-estado">Nenhum restaurante encontrado nesta categoria.</p>}
             {lojasFiltradas.map((loja) => (
               <Link to={`/loja/${loja.id}`} className="loja-card" key={loja.id}>
                 <img src={imagemLoja(loja)} alt={loja.nome} loading="lazy" />
@@ -448,9 +451,11 @@ export default function Home() {
             <div className="empty-products">
               <ShoppingBag />
 
-              <h3>Nenhum produto encontrado.</h3>
+              <h3>{produtosReq.carregando ? "Carregando produtos..." : produtosReq.erro ? "Não foi possível carregar os produtos." : "Nenhum produto encontrado."}</h3>
 
-              <p>Experimente pesquisar por outro sabor.</p>
+              {produtosReq.erro && <p>{produtosReq.erro}</p>}
+
+              {!produtosReq.carregando && !produtosReq.erro && <p>Experimente pesquisar por outro sabor.</p>}
             </div>
           )}
         </section>
