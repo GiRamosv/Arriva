@@ -5,23 +5,7 @@ import { imagemDoTema } from "./formatar";
 
 const sem = (t) => String(t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 
-function caminhoAsset(caminho) {
-    if (!caminho || /^(https?:|data:|blob:)/i.test(caminho)) return caminho;
-    const relativo = String(caminho).replace(/^\/+/, "");
-    return `${import.meta.env.BASE_URL}${relativo}`;
-}
-
 export const slug = (t) => sem(t).replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
-
-export function lojaDisponivel(loja) {
-    if (!loja) return false;
-    try {
-        const sobrescritas = JSON.parse(localStorage.getItem("arriva-disponibilidade-lojas") || "{}");
-        const override = sobrescritas[String(loja.id)];
-        if (typeof override === "boolean") return override;
-    } catch { /* mantém o status que veio da API */ }
-    return loja.disponivel ?? loja.aberta ?? true;
-}
 
 // ---------- Imagens (fotos do Figma em /public/assets/figma) ----------
 const FOTOS_PRODUTO = new Set([
@@ -34,44 +18,16 @@ const FOTOS_PRODUTO = new Set([
 ]);
 const FOTOS_LOJA = new Set(["burger-hub","doce-encontro","jukebox-cafe","padaria-bella","verde-vida"]);
 
-// As escolhas deste item aparecem no protótipo, mas a API atual não as envia.
-// Mantemos o complemento somente para o item identificado pelo nome no Figma.
-const OPCOES_FIGMA = {
-    "hub-classico": [
-        { nome: "Mal passado", preco: 32.90 },
-        { nome: "Ao ponto", preco: 32.90 },
-        { nome: "Bem passado", preco: 32.90 }
-    ]
-};
-const ADICIONAIS_FIGMA = {
-    "hub-classico": [
-        { nome: "Bacon crocante", preco: 5 },
-        { nome: "Queijo cheddar extra", preco: 4 },
-        { nome: "Cebola caramelizada", preco: 3.5 },
-        { nome: "Ovo frito", preco: 3 }
-    ]
-};
-
-export function opcoesProduto(produto) {
-    if (produto?.opcoes?.length) return produto.opcoes;
-    return OPCOES_FIGMA[slug(produto?.nome)] || [];
-}
-
-export function adicionaisProduto(produto) {
-    if (produto?.adicionais?.length) return produto.adicionais;
-    return ADICIONAIS_FIGMA[slug(produto?.nome)] || [];
-}
-
 export function imagemProduto(produto, temaId) {
-    if (produto?.imagem) return caminhoAsset(produto.imagem);
+    if (produto?.imagem) return produto.imagem;
     const s = slug(produto?.nome);
-    return FOTOS_PRODUTO.has(s) ? caminhoAsset(`/assets/figma/produtos/${s}.jpg`) : imagemDoTema(temaId);
+    return FOTOS_PRODUTO.has(s) ? `/assets/figma/produtos/${s}.jpg` : imagemDoTema(temaId);
 }
 
 export function imagemLoja(loja) {
-    if (loja?.imagem) return caminhoAsset(loja.imagem);
+    if (loja?.imagem) return loja.imagem;
     const s = slug(loja?.nome);
-    return FOTOS_LOJA.has(s) ? caminhoAsset(`/assets/figma/lojas/${s}.jpg`) : imagemDoTema(loja?.temaId);
+    return FOTOS_LOJA.has(s) ? `/assets/figma/lojas/${s}.jpg` : imagemDoTema(loja?.temaId);
 }
 
 // ---------- Categoria do produto dentro do cardápio ----------

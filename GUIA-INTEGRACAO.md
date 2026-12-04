@@ -1,34 +1,26 @@
-# Arriva — frontend
+# Arriva — front-end
 
 ```bash
-cd backend && npm install && npm run dev  # API na porta 3000
-npm install && npm run dev                # frontend na porta 5173
+cd backend && npm install && npm run dev     # porta 3000 (branch api-produtos)
+npm install && npm run dev                   # porta 5173
 ```
+O Vite redireciona `/api/*` para a porta 3000 (`vite.config.js`): sem CORS em desenvolvimento.
 
-Durante o desenvolvimento, o Vite encaminha `/api/*` para `http://localhost:3000`.
-
-## Estado das telas
-
-| Telas | Estado |
+## Status por tela (conforme o Figma)
+| Tela | Status |
 |---|---|
-| Login, cadastro, recuperação, Home, pesquisa, pedidos e perfil | Implementadas; parte da conta e dos pedidos continua simulada no navegador. |
-| Restaurantes, categorias, loja, cardápio, produto, carrinho, checkout, favoritos, cupons e configurações | Implementadas com os dados disponíveis na API e no protótipo. |
-| Painel da loja: dashboard, pedidos, produtos, edição/novo produto, categorias, minha loja, disponibilidade e relatórios | Telas implementadas em `/loja/painel/*`. A leitura do catálogo usa a API; as alterações e pedidos do painel ficam no `localStorage` até o backend oferecer rotas de escrita. |
-| Acessibilidade visual | Seletor persistente e paletas alternativas implementados. A preferência vale para Home e páginas internas. |
-| Layout responsivo | Regras responsivas incluídas; revisão manual em vários dispositivos ainda pendente. |
+| Login, Cadastro, Recuperar senha, Home, Pesquisa, Pedidos, Perfil | existiam; dados/lógica ligados (visual a conferir) |
+| Loja, Cardápio, Produto, Carrinho, Finalizar pedido | **refeitas conforme o Figma** |
+| Restaurantes, 5 categorias, Favoritos, Cupons, Acompanhar pedido, Configurações, Conta | **feitas (etapa 2)** |
+| Painel da loja (9 telas) | a fazer (depende do back) |
+| Mobile e modos de daltonismo | a fazer (seletor "Visão" já existe no cabeçalho) |
 
-## Catálogo e protótipo
+Contrato com o back-end: `docs/CONTRATO-API.md`.
+Cupons de teste: `ARRIVA10` (10%, máx. R$ 15, mín. R$ 30), `BEMVINDO` (15%, máx. R$ 20, mín. R$ 25), `FRETEGRATIS` (mín. R$ 40).
+O Figma mostra validade 30/11/2026 (já passou); no código a validade é 30/11/2027 — ajuste em `src/utils/cupons.js`.
 
-A API continua sendo a fonte principal. O frontend inclui os 20 produtos mostrados nas páginas 7–11 do protótipo apenas como complemento dos itens que a API não retorna. Se a API enviar o mesmo produto para a mesma loja, os dados da API prevalecem. As imagens desses itens foram conferidas em `public/assets/figma/produtos/`.
-
-## Limitações de integração
-
-- A API atual não oferece rotas para criar/editar produtos, gerenciar categorias e lojas, atualizar disponibilidade, gravar pedidos de loja ou gerar relatórios. As ações correspondentes no painel são locais a este navegador.
-- A tela Acompanhar pedido continua demonstrativa: rota, entregador e avanço de status não vêm de rastreamento em tempo real.
-- A página de busca e parte dos dados de conta/pedidos continuam usando o comportamento local já existente.
-
-## Cupons
-
-O protótipo mostra `ARRIVA10`, `FRETEGRATIS`, `BURGER15`, `DOCE10` e `PADARIA5`. No frontend, as validades foram mantidas até 30/11/2027 para que não apareçam expirados na demonstração; os valores mínimos, descontos e restrições por loja seguem as telas do protótipo.
-
-Consulte `docs/CONTRATO-API.md` para o contrato e as rotas que ainda faltam no backend.
+## Observações da etapa 2
+- **Acompanhar pedido** é simulado: o progresso avança sozinho (20 s por etapa; `SEGUNDOS_POR_ETAPA` em `pages/Acompanhar`). Entregador, rota e horários são ilustrativos.
+- **Seletor de visão** (Configurações e cabeçalho) já grava `data-visao` no `<html>`, mas as paletas de daltonismo ainda não foram aplicadas (etapa 4).
+- **Painel da loja**: o botão em "Conta" está desativado até a etapa 3.
+- Textos das categorias ficam em `src/utils/categorias.js`; lojas e produtos vêm da API.

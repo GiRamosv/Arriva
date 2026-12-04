@@ -54,7 +54,7 @@ export default function Cupons() {
                     <p>Em todos os restaurantes • até R$ {destaque.maximo} de desconto</p>
                     <div className="linha-codigo">
                         <strong>ARRIVA10</strong>
-                        <button className="pg-botao claro" onClick={() => copiar("ARRIVA10")}>{copiado === "ARRIVA10" ? "Copiado ✓" : "Copiar código"}</button>
+                        <button className="pg-botao claro" onClick={() => usar("ARRIVA10")}>Usar agora</button>
                     </div>
                 </div>
                 <img src={`${import.meta.env.BASE_URL}assets/imagens/mascote.png`} alt="Mascote Arriva" />
@@ -73,12 +73,12 @@ export default function Cupons() {
                         <div className="cupom-corpo">
                             <h3>{c.titulo}</h3>
                             <p>{c.descricao}</p>
-                            <small>{c.minimo ? `Pedido mínimo de R$ ${c.minimo} · ` : ""}Válido até {formatarValidade(c.validade)}</small>
+                            <small>Pedido mínimo de R$ {c.minimo} · Válido até {formatarValidade(c.validade)}</small>
                             <div className="cupom-acoes">
                                 <strong>{c.codigo}</strong>
                                 <div>
                                     <button className="pg-botao claro pequeno" onClick={() => copiar(c.codigo)}>{copiado === c.codigo ? "Copiado ✓" : "Copiar código"}</button>
-                                    {aba === "Disponíveis" && <button className="pg-botao pequeno" onClick={() => usar(c.codigo)}>Aplicar</button>}
+                                    {aba === "Disponíveis" && <button className="pg-botao pequeno" onClick={() => usar(c.codigo)}>Usar agora</button>}
                                 </div>
                             </div>
                         </div>

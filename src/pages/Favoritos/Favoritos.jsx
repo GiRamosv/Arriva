@@ -8,7 +8,6 @@ import { useAdicionar } from "../../components/useAdicionar";
 import { api } from "../../services/api";
 import { useApi } from "../../utils/useApi";
 import { useFavoritos } from "../../utils/favoritos";
-import { opcoesProduto, adicionaisProduto } from "../../utils/enriquecer";
 
 export default function Favoritos() {
     const navigate = useNavigate();
@@ -18,7 +17,7 @@ export default function Favoritos() {
 
     const lojasReq = useApi(() => api.lojas(), []);
     const temasReq = useApi(() => api.temas(), []);
-    const produtosReq = useApi(() => api.todosProdutos(), []);
+    const produtosReq = useApi(() => api.produtos(), []);
 
     const lojas = (lojasReq.dados || []).filter((l) => fav.lojas.includes(l.id));
     const produtos = (produtosReq.dados || []).filter((p) => fav.produtos.includes(p.id));
@@ -27,7 +26,7 @@ export default function Favoritos() {
     const carregando = lojasReq.carregando || produtosReq.carregando;
 
     function aoAdicionar(p) {
-        if (opcoesProduto(p).length || adicionaisProduto(p).length) navigate(`/produto/${p.id}`);
+        if (p.opcoes.length || p.adicionais.length) navigate(`/produto/${p.id}`);
         else adicionar(p, { loja: lojaDe(p) });
     }
 

@@ -237,43 +237,6 @@ button {
     white-space: nowrap;
 }
 
-.home-visao { position: relative; }
-.home-visao-menu {
-    position: absolute;
-    z-index: 120;
-    top: calc(100% + 7px);
-    right: 0;
-    width: max-content;
-    min-width: 180px;
-    margin: 0;
-    padding: 6px;
-    list-style: none;
-    background: var(--superficie, #fff);
-    border: 1px solid var(--borda);
-    border-radius: 12px;
-    box-shadow: 0 8px 24px rgba(40, 10, 70, .16);
-}
-.home-visao-menu button {
-    width: 100%;
-    padding: 9px 10px;
-    border: 0;
-    border-radius: 8px;
-    background: transparent;
-    color: var(--texto);
-    text-align: left;
-    cursor: pointer;
-}
-.home-visao-menu button:hover,
-.home-visao-menu button[aria-selected="true"] { background: var(--roxo-claro); }
-
-html[data-visao="alto-contraste"] .benefit-card,
-html[data-visao="acromatopsia"] .benefit-card { background: var(--roxo-claro); }
-html[data-visao="alto-contraste"] .benefit-info p,
-html[data-visao="acromatopsia"] .benefit-info p { color: var(--texto); }
-html[data-visao="alto-contraste"] .brand-banner,
-html[data-visao="acromatopsia"] .brand-banner { background: var(--roxo-escuro); }
-html[data-visao="acromatopsia"] .benefit-icon { color: var(--texto); }
-
 /* Endereço */
 .location-button {
     display: flex;

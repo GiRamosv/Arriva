@@ -7,7 +7,7 @@ import { useCart } from "../../context/CartContext";
 import { api } from "../../services/api";
 import { useApi } from "../../utils/useApi";
 import { moeda } from "../../utils/formatar";
-import { imagemProduto, categoriaProduto, extrasProduto, lojaDisponivel, opcoesProduto, adicionaisProduto } from "../../utils/enriquecer";
+import { imagemProduto, categoriaProduto, extrasProduto } from "../../utils/enriquecer";
 
 const MAX_ADICIONAIS = 3;
 const MAX_OBS = 140;
@@ -41,24 +41,19 @@ function Detalhe({ produto, loja, irmaos }) {
     const { removeItem } = useCart();
     const { adicionar, aviso } = useAdicionar();
     const extras = extrasProduto(produto);
-    const opcoes = opcoesProduto(produto);
-    const listaAdicionais = adicionaisProduto(produto);
 
     // Se veio do carrinho (Editar), preenche com o que o cliente tinha escolhido
     const editando = state?.editar;
     const [opcao, setOpcao] = useState(() =>
-        opcoes.find((o) => o.nome === editando?.opcao) || opcoes.find((o) => o.nome === "Ao ponto") || opcoes[0] || null);
+        produto.opcoes.find((o) => o.nome === editando?.opcao) || produto.opcoes[0] || null);
     const [adicionais, setAdicionais] = useState(() =>
-        editando
-            ? listaAdicionais.filter((a) => editando.adicionais?.includes(a.nome))
-            : listaAdicionais.filter((a) => a.nome === "Bacon crocante"));
+        produto.adicionais.filter((a) => editando?.adicionais?.includes(a.nome)));
     const [observacao, setObservacao] = useState(editando?.observacao || "");
     const [quantidade, setQuantidade] = useState(editando?.quantidade || 1);
 
-    const precoBase = opcao ? opcao.preco : produto.preco;
-    const unitario = precoBase + adicionais.reduce((s, a) => s + a.preco, 0);
-    const bloqueado = !produto.disponivel || !lojaDisponivel(loja);
-    const precosDiferem = new Set(opcoes.map((o) => o.preco)).size > 1;
+    const unitario = (opcao ? opcao.preco : produto.preco) + adicionais.reduce((s, a) => s + a.preco, 0);
+    const bloqueado = !produto.disponivel || !loja.disponivel;
+    const precosDiferem = new Set(produto.opcoes.map((o) => o.preco)).size > 1;
 
     function alternar(a) {
         setAdicionais((atuais) => {
@@ -100,13 +95,13 @@ function Detalhe({ produto, loja, irmaos }) {
                         <h1>{produto.nome}</h1>
                         <p className="produto-nota">★ {extras.avaliacao.toFixed(1).replace(".", ",")} · {extras.totalAvaliacoes} avaliações{produto.tipo === "combo" ? " · Combo" : ""}</p>
                         <p className="produto-desc">{produto.descricao}</p>
-                        <p className="produto-preco">{moeda(precoBase)}</p>
+                        <p className="produto-preco">{moeda(unitario)}</p>
                     </section>
 
-                    {opcoes.length > 0 && (
+                    {produto.opcoes.length > 0 && (
                         <section className="grupo-opcoes">
-                            <header>{produto.nome === "Hub Clássico" ? "Ponto da carne" : "Escolha uma opção"} <span>Obrigatório · 1 opção</span></header>
-                            {opcoes.map((o) => {
+                            <header>Escolha uma opção <span>Obrigatório · 1 opção</span></header>
+                            {produto.opcoes.map((o) => {
                                 const marcada = opcao?.nome === o.nome;
                                 return (
                                     <div className={`opcao ${marcada ? "marcada" : ""}`} key={o.nome}>
@@ -121,10 +116,10 @@ function Detalhe({ produto, loja, irmaos }) {
                         </section>
                     )}
 
-                    {listaAdicionais.length > 0 && (
+                    {produto.adicionais.length > 0 && (
                         <section className="grupo-opcoes">
                             <header>Adicionais <span>Opcional · Até {MAX_ADICIONAIS} · {adicionais.length} selecionado{adicionais.length === 1 ? "" : "s"}</span></header>
-                            {listaAdicionais.map((a) => {
+                            {produto.adicionais.map((a) => {
                                 const marcado = adicionais.some((x) => x.nome === a.nome);
                                 const cheio = !marcado && adicionais.length >= MAX_ADICIONAIS;
                                 return (

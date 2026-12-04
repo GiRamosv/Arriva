@@ -1,4 +1,4 @@
-import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
+import { HashRouter, Routes, Route, Navigate } from "react-router-dom";
 
 // Contextos
 import { CartProvider } from "./context/CartContext";
@@ -28,7 +28,6 @@ import Cupons from "./pages/Cupons/Cupons";
 import Acompanhar from "./pages/Acompanhar/Acompanhar";
 import Configuracoes from "./pages/Configuracoes/Configuracoes";
 import Conta from "./pages/Conta/Conta";
-import { PainelDashboard, PainelPedidos, PainelProdutos, PainelProdutoForm, PainelCategorias, PainelMinhaLoja, PainelDisponibilidade, PainelRelatorios } from "./pages/PainelLoja/PainelLoja";
 
 // "/" leva para a Home se já estiver logado, senão para o login
 function Inicio() {
@@ -40,7 +39,7 @@ function App() {
   return (
     <AuthProvider>
       <CartProvider>
-        <BrowserRouter basename={import.meta.env.BASE_URL}>
+        <HashRouter>
           <Routes>
             <Route path="/" element={<Inicio />} />
 
@@ -69,20 +68,11 @@ function App() {
               <Route path="/favoritos" element={<Favoritos />} />
               <Route path="/cupons" element={<Cupons />} />
               <Route path="/configuracoes" element={<Configuracoes />} />
-              <Route path="/loja/painel" element={<PainelDashboard />} />
-              <Route path="/loja/painel/pedidos" element={<PainelPedidos />} />
-              <Route path="/loja/painel/produtos" element={<PainelProdutos />} />
-              <Route path="/loja/painel/produtos/novo" element={<PainelProdutoForm />} />
-              <Route path="/loja/painel/produtos/:id" element={<PainelProdutoForm />} />
-              <Route path="/loja/painel/categorias" element={<PainelCategorias />} />
-              <Route path="/loja/painel/minha-loja" element={<PainelMinhaLoja />} />
-              <Route path="/loja/painel/disponibilidade" element={<PainelDisponibilidade />} />
-              <Route path="/loja/painel/relatorios" element={<PainelRelatorios />} />
             </Route>
 
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
-        </BrowserRouter>
+        </HashRouter>
       </CartProvider>
     </AuthProvider>
   );

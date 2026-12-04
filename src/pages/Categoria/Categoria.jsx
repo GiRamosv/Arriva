@@ -10,7 +10,7 @@ import { useApi } from "../../utils/useApi";
 import { useFavoritos } from "../../utils/favoritos";
 import { categorias } from "../../utils/categorias";
 import { corDoTema, moeda } from "../../utils/formatar";
-import { imagemLoja, lojaDisponivel, opcoesProduto, adicionaisProduto } from "../../utils/enriquecer";
+import { imagemLoja } from "../../utils/enriquecer";
 
 // Página de uma categoria: /categoria/:slug
 export default function Categoria() {
@@ -22,7 +22,7 @@ export default function Categoria() {
 
     const temasReq = useApi(() => api.temas(), []);
     const lojasReq = useApi(() => api.lojas(), []);
-    const produtosReq = useApi(() => api.produtosDaCategoria(slug), [slug]);
+    const produtosReq = useApi(() => api.produtos(), []);
     const [filtro, setFiltro] = useState(0); // 0 = Todos
 
     const tema = (temasReq.dados || []).find((t) => t.slug === slug);
@@ -41,14 +41,14 @@ export default function Categoria() {
 
     const lojaDe = (p) => lojasTema.find((l) => l.id === p.lojaId);
     const maisPedidos = produtos
-        .filter((p) => p.disponivel && lojaDisponivel(lojaDe(p)))
-        .sort((a, b) => (a.ordemCategoria ?? 99) - (b.ordemCategoria ?? 99) || (lojaDe(b)?.avaliacao || 0) - (lojaDe(a)?.avaliacao || 0))
+        .filter((p) => p.disponivel && lojaDe(p)?.disponivel)
+        .sort((a, b) => (lojaDe(b)?.avaliacao || 0) - (lojaDe(a)?.avaliacao || 0))
         .slice(0, 4);
-    const menor = produtos.length ? Math.min(...produtos.map((p) => (opcoesProduto(p).length ? Math.min(...opcoesProduto(p).map((o) => o.preco)) : p.preco))) : 0;
-    const destaque = [...lojas].filter(lojaDisponivel).sort((a, b) => b.avaliacao - a.avaliacao)[0];
+    const menor = produtos.length ? Math.min(...produtos.map((p) => (p.opcoes.length ? Math.min(...p.opcoes.map((o) => o.preco)) : p.preco))) : 0;
+    const destaque = [...lojas].filter((l) => l.disponivel).sort((a, b) => b.avaliacao - a.avaliacao)[0];
 
     function aoAdicionar(p) {
-        if (opcoesProduto(p).length || adicionaisProduto(p).length) navigate(`/produto/${p.id}`);
+        if (p.opcoes.length || p.adicionais.length) navigate(`/produto/${p.id}`);
         else adicionar(p, { loja: lojaDe(p) });
     }
 
@@ -103,12 +103,6 @@ export default function Categoria() {
                         ))}
                     </div>
                 </>
-            )}
-            {!produtosReq.carregando && !produtosReq.erro && maisPedidos.length === 0 && (
-                <section className="pg-card" aria-live="polite">
-                    <h2 className="pg-h2">Mais pedidos da categoria</h2>
-                    <p className="nota" style={{ margin: 0 }}>A API ainda não disponibiliza produtos para esta categoria. Os itens aparecerão aqui quando forem cadastrados.</p>
-                </section>
             )}
             {aviso}
         </AppLayout>

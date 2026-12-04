@@ -7,7 +7,7 @@ import { useAdicionar } from "../../components/useAdicionar";
 import { api } from "../../services/api";
 import { useApi } from "../../utils/useApi";
 import { moeda } from "../../utils/formatar";
-import { imagemLoja, imagemProduto, extrasLoja, lojaDisponivel, opcoesProduto, adicionaisProduto } from "../../utils/enriquecer";
+import { imagemLoja, imagemProduto, extrasLoja } from "../../utils/enriquecer";
 
 // Página de apresentação da loja: /loja/:id
 export default function Loja() {
@@ -24,7 +24,6 @@ export default function Loja() {
     });
 
     const loja = lojaReq.dados;
-    const aberta = lojaDisponivel(loja);
     const tema = (temasReq.dados || []).find((t) => t.id === loja?.temaId);
     const extras = loja ? extrasLoja(loja, tema) : null;
     const destaques = (produtosReq.dados || []).filter((p) => p.disponivel).slice(0, 3);
@@ -37,7 +36,7 @@ export default function Loja() {
     }
 
     function aoMais(produto) {
-        if (opcoesProduto(produto).length > 0 || adicionaisProduto(produto).length > 0) navigate(`/produto/${produto.id}`);
+        if (produto.opcoes.length > 0 || produto.adicionais.length > 0) navigate(`/produto/${produto.id}`);
         else adicionar(produto, { loja });
     }
 
@@ -56,7 +55,7 @@ export default function Loja() {
                 <>
                     <section className="loja-hero">
                         <div className="loja-hero-texto">
-                            <small>{aberta ? "✓ Aberto agora · Parceiro Arriva" : "Fechado no momento · Parceiro Arriva"}</small>
+                            <small>{loja.disponivel ? "✓ Aberto agora · Parceiro Arriva" : "Fechado no momento · Parceiro Arriva"}</small>
                             <h1>{loja.nome}</h1>
                             <p>{loja.descricao}</p>
                             <div className="loja-hero-botoes">
@@ -69,7 +68,7 @@ export default function Loja() {
                         <img src={imagemLoja(loja)} alt={`Foto de ${loja.nome}`} />
                     </section>
 
-                    {!aberta && <p className="loja-fechada">Esta loja está fechada agora. Você pode ver o cardápio, mas não fazer pedidos.</p>}
+                    {!loja.disponivel && <p className="loja-fechada">Esta loja está fechada agora. Você pode ver o cardápio, mas não fazer pedidos.</p>}
 
                     <section className="loja-stats">
                         <div className="loja-stat"><strong>★ {String(loja.avaliacao).replace(".", ",")}</strong><span>{(extras.totalAvaliacoes / 1000).toFixed(1).replace(".", ",")} mil avaliações</span></div>
@@ -97,8 +96,8 @@ export default function Loja() {
                                     <h3>{p.nome}</h3>
                                     <p>{p.descricao}</p>
                                     <div className="card-rodape">
-                                        <strong>{moeda(opcoesProduto(p).length ? Math.min(...opcoesProduto(p).map((o) => o.preco)) : p.preco)}</strong>
-                                        <button className="pg-botao redondo" disabled={!aberta} onClick={() => aoMais(p)} aria-label={`Adicionar ${p.nome}`}>+</button>
+                                        <strong>{moeda(p.opcoes.length ? Math.min(...p.opcoes.map((o) => o.preco)) : p.preco)}</strong>
+                                        <button className="pg-botao redondo" disabled={!loja.disponivel} onClick={() => aoMais(p)} aria-label={`Adicionar ${p.nome}`}>+</button>
                                     </div>
                                 </div>
                             </article>

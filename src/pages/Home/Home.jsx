@@ -18,7 +18,6 @@ import {
   Menu,
   X,
 } from "lucide-react";
-import { VISOES, visaoAtual, salvarVisao } from "../../utils/visao";
 
 import "./Home.css";
 
@@ -28,7 +27,7 @@ import { useAdicionar } from "../../components/useAdicionar";
 import { api } from "../../services/api";
 import { useApi } from "../../utils/useApi";
 import { moeda, imagemDoTema, corDoTema } from "../../utils/formatar";
-import { imagemLoja, imagemProduto, lojaDisponivel, opcoesProduto, adicionaisProduto } from "../../utils/enriquecer";
+import { imagemLoja, imagemProduto } from "../../utils/enriquecer";
 import { useAuth } from "../../context/AuthContext";
 import { useCart } from "../../context/CartContext";
 
@@ -65,8 +64,6 @@ export default function Home() {
 
   // Controla a pesquisa
   const [pesquisa, setPesquisa] = useState("");
-  const [visao, setVisao] = useState(visaoAtual);
-  const [visaoAberta, setVisaoAberta] = useState(false);
 
   // Lojas do tema selecionado (a pesquisa vai para a página /pesquisa)
   const lojasFiltradas = lojas.filter(
@@ -80,7 +77,7 @@ export default function Home() {
       const loja = lojaDe(produto);
       return (
         loja &&
-        lojaDisponivel(loja) &&
+        loja.disponivel &&
         produto.disponivel &&
         (categoriaSelecionada === "Todas" || loja.temaId === categoriaSelecionada)
       );
@@ -91,7 +88,7 @@ export default function Home() {
   function aoAdicionar(produto) {
     const loja = lojaDe(produto);
 
-    if (opcoesProduto(produto).length > 0 || adicionaisProduto(produto).length > 0) {
+    if (produto.opcoes.length > 0 || produto.adicionais.length > 0) {
       navigate(`/produto/${produto.id}`);
       return;
     }
@@ -203,24 +200,10 @@ export default function Home() {
           </form>
 
           {/* Acessibilidade */}
-          <div className="home-visao">
-          <button className="accessibility-button" onClick={() => setVisaoAberta((aberta) => !aberta)} aria-haspopup="listbox" aria-expanded={visaoAberta}>
+          <button className="accessibility-button">
             <Eye size={15} />
-            <span>{visao.nome}</span>
-            <ChevronDown size={14} />
+            <span>Visão normal</span>
           </button>
-          {visaoAberta && (
-            <ul className="home-visao-menu" role="listbox" aria-label="Modo de visão">
-              {VISOES.map((opcao) => (
-                <li key={opcao.id}>
-                  <button type="button" role="option" aria-selected={opcao.id === visao.id} title={opcao.descricao} onClick={() => { setVisao(opcao); salvarVisao(opcao.id); setVisaoAberta(false); }}>
-                    {opcao.nome}
-                  </button>
-                </li>
-              ))}
-            </ul>
-          )}
-          </div>
 
           {/* Endereço */}
           <button className="location-button">

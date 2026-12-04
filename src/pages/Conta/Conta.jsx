@@ -53,7 +53,7 @@ export default function Conta() {
             <section className="conta-loja">
                 <h2>Quer gerenciar uma loja?</h2>
                 <p>O painel da loja é separado da sua conta de cliente.</p>
-                <Link className="pg-botao claro" to="/loja/painel">Acessar conta da loja</Link>
+                <button className="pg-botao claro" disabled title="Disponível na etapa 3">Ir para o painel da loja</button>
             </section>
         </AppLayout>
     );

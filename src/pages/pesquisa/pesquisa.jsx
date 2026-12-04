@@ -30,7 +30,7 @@ import { useApi } from "../../utils/useApi";
 import { useAdicionar } from "../../components/useAdicionar";
 import { useAuth } from "../../context/AuthContext";
 import { moeda } from "../../utils/formatar";
-import { imagemLoja, imagemProduto, opcoesProduto, adicionaisProduto } from "../../utils/enriquecer";
+import { imagemLoja, imagemProduto } from "../../utils/enriquecer";
 
 // "25-40 min" -> 40 (usa o maior valor do intervalo)
 function tempoMaximo(texto) {
@@ -104,7 +104,7 @@ export default function Pesquisa() {
     const { usuario } = useAuth();
 
     // Dados da API
-  const produtosReq = useApi(() => api.todosProdutos(), []);
+    const produtosReq = useApi(() => api.produtos(), []);
     const lojasReq = useApi(() => api.lojas(), []);
     const temasReq = useApi(() => api.temas(), []);
 
@@ -191,18 +191,12 @@ export default function Pesquisa() {
     .filter((loja) => filtroAtivo !== "Até 40 min" || tempoMaximo(loja.tempoEntrega) <= 40)
     .slice(0, 3);
 
-  const totalResultados = filtroAtivo === "Pratos"
-    ? produtosFiltrados.length
-    : filtroAtivo === "Restaurantes"
-      ? lojasRelacionadas.length
-      : produtosFiltrados.length + lojasRelacionadas.length;
-
   // Adiciona um produto à lista demonstrativa
   function adicionarProduto(produto) {
     const loja = lojaDe(produto);
 
     // Produto com opções/adicionais é escolhido na página da loja
-    if (opcoesProduto(produto).length > 0 || adicionaisProduto(produto).length > 0) {
+    if (produto.opcoes.length > 0 || produto.adicionais.length > 0) {
       navigate(`/produto/${produto.id}`);
       return;
     }
@@ -426,14 +420,14 @@ export default function Pesquisa() {
             <div>
               <h2>Resultados para "{pesquisa || "Todos os produtos"}"</h2>
 
-              <p>{produtosReq.carregando ? "Carregando..." : `${totalResultados} opções encontradas`}</p>
+              <p>{produtosReq.carregando ? "Carregando..." : `${produtosFiltrados.length} opções encontradas`}</p>
             </div>
           </div>
 
           <div className="results-content">
             {/* LISTA DE PRATOS */}
 
-            {filtroAtivo !== "Restaurantes" && <div className="results-products">
+            <div className="results-products">
               <h3>
                 <Utensils size={15} />
                 Pratos
@@ -458,10 +452,10 @@ export default function Pesquisa() {
                       </span>
 
                       <strong>
-                        {opcoesProduto(produto).length > 0 ? "a partir de " : ""}
+                        {produto.opcoes.length > 0 ? "a partir de " : ""}
                         {moeda(
-                          opcoesProduto(produto).length > 0
-                            ? Math.min(...opcoesProduto(produto).map((o) => o.preco))
+                          produto.opcoes.length > 0
+                            ? Math.min(...produto.opcoes.map((o) => o.preco))
                             : produto.preco,
                         )}
                       </strong>
@@ -492,11 +486,11 @@ export default function Pesquisa() {
                   <p>Tente pesquisar por outro prato ou restaurante.</p>
                 </div>
               )}
-            </div>}
+            </div>
 
             {/* RESTAURANTES RELACIONADOS */}
 
-            {filtroAtivo !== "Pratos" && <aside className="related-results">
+            <aside className="related-results">
               <h3>
                 <Store size={15} />
                 Restaurantes
@@ -574,7 +568,7 @@ export default function Pesquisa() {
                   </button>
                 ))}
               </div>
-            </aside>}
+            </aside>
           </div>
         </section>
 

@@ -1,12 +1,11 @@
 import { Link } from "react-router-dom";
 import { Heart } from "lucide-react";
 import { moeda } from "../utils/formatar";
-import { imagemProduto, opcoesProduto } from "../utils/enriquecer";
+import { imagemProduto } from "../utils/enriquecer";
 
 // Cartão compacto de produto (Categorias e Favoritos).
 export default function CardProdutoMini({ produto, temaId, aoAdicionar, favorito, aoFavoritar, bloqueado }) {
-    const opcoes = opcoesProduto(produto);
-    const preco = opcoes.length ? Math.min(...opcoes.map((o) => o.preco)) : produto.preco;
+    const preco = produto.opcoes.length ? Math.min(...produto.opcoes.map((o) => o.preco)) : produto.preco;
 
     return (
         <article className={`card-mini ${bloqueado ? "item-indisponivel" : ""}`}>
@@ -23,7 +22,7 @@ export default function CardProdutoMini({ produto, temaId, aoAdicionar, favorito
                 </div>
                 <p>{produto.descricao}</p>
                 <div className="card-rodape">
-                    <strong>{opcoes.length ? "a partir de " : ""}{moeda(preco)}</strong>
+                    <strong>{produto.opcoes.length ? "a partir de " : ""}{moeda(preco)}</strong>
                     <button className="pg-botao redondo" disabled={bloqueado} onClick={() => aoAdicionar(produto)} aria-label={`Adicionar ${produto.nome}`}>+</button>
                 </div>
             </div>

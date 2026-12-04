@@ -8,7 +8,7 @@ import { useCart } from "../../context/CartContext";
 import { api } from "../../services/api";
 import { useApi } from "../../utils/useApi";
 import { moeda } from "../../utils/formatar";
-import { imagemProduto, agruparCardapio, extrasLoja, lojaDisponivel, opcoesProduto, adicionaisProduto } from "../../utils/enriquecer";
+import { imagemProduto, agruparCardapio, extrasLoja } from "../../utils/enriquecer";
 
 import "./Cardapio.css";
 
@@ -27,7 +27,6 @@ export default function Cardapio() {
     const temasReq = useApi(() => api.temas(), []);
 
     const loja = lojaReq.dados;
-    const aberta = lojaDisponivel(loja);
     const tema = (temasReq.dados || []).find((t) => t.id === loja?.temaId);
     const extras = loja ? extrasLoja(loja, tema) : null;
     const principal = tema?.nome || "Lanches";
@@ -47,7 +46,7 @@ export default function Cardapio() {
 
     function aoMais(event, produto) {
         event.stopPropagation();
-        if (opcoesProduto(produto).length > 0 || adicionaisProduto(produto).length > 0) navigate(`/produto/${produto.id}`);
+        if (produto.opcoes.length > 0 || produto.adicionais.length > 0) navigate(`/produto/${produto.id}`);
         else adicionar(produto, { loja });
     }
 
@@ -68,7 +67,7 @@ export default function Cardapio() {
                         <div>
                             <h1 className="pg-titulo">Cardápio · {loja.nome}</h1>
                             <p className="pg-subtitulo" style={{ marginBottom: 0 }}>
-                                {aberta ? "✓ Aberto" : "Fechado"} · ★ {String(loja.avaliacao).replace(".", ",")} · Entrega em {loja.tempoEntrega.replace("-", "–")} · Taxa {moeda(loja.taxaEntrega)} · Mínimo {moeda(extras.pedidoMinimo)}
+                                {loja.disponivel ? "✓ Aberto" : "Fechado"} · ★ {String(loja.avaliacao).replace(".", ",")} · Entrega em {loja.tempoEntrega.replace("-", "–")} · Taxa {moeda(loja.taxaEntrega)} · Mínimo {moeda(extras.pedidoMinimo)}
                             </p>
                         </div>
                         <Link className="pg-botao claro" to={`/loja/${loja.id}`}>Ver restaurante</Link>
@@ -95,16 +94,15 @@ export default function Cardapio() {
                                 <section className="cardapio-grupo" key={grupo.nome}>
                                     <h2 className="pg-h2">{grupo.nome}{i === 0 && grupo.nome === principal ? " · Os mais pedidos" : ""}</h2>
                                     {grupo.itens.map((p) => {
-                                        const bloqueado = !p.disponivel || !aberta;
-                                        const opcoes = opcoesProduto(p);
-                                        const preco = opcoes.length ? Math.min(...opcoes.map((o) => o.preco)) : p.preco;
+                                        const bloqueado = !p.disponivel || !loja.disponivel;
+                                        const preco = p.opcoes.length ? Math.min(...p.opcoes.map((o) => o.preco)) : p.preco;
                                         return (
                                             <article key={p.id} className={`item-cardapio ${bloqueado ? "item-indisponivel" : ""}`} onClick={() => navigate(`/produto/${p.id}`)}>
                                                 <img src={imagemProduto(p, loja.temaId)} alt={p.nome} loading="lazy" />
                                                 <div className="item-cardapio-info">
                                                     <h3>{p.nome}</h3>
                                                     <p>{p.descricao}</p>
-                                                    <strong>{opcoes.length ? "a partir de " : ""}{moeda(preco)}</strong>
+                                                    <strong>{p.opcoes.length ? "a partir de " : ""}{moeda(preco)}</strong>
                                                 </div>
                                                 <button className="pg-botao redondo" disabled={bloqueado} onClick={(e) => aoMais(e, p)} aria-label={`Adicionar ${p.nome}`}>+</button>
                                             </article>

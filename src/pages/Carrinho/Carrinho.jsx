@@ -2,7 +2,6 @@ import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 
 import AppLayout from "../../components/AppLayout";
-import { opcoesProduto, adicionaisProduto } from "../../utils/enriquecer";
 import { useAdicionar } from "../../components/useAdicionar";
 import { useCart } from "../../context/CartContext";
 import { api } from "../../services/api";
@@ -129,9 +128,9 @@ export default function Carrinho() {
                                 {sugestoes.map((p) => (
                                     <div className="combina-item" key={p.id}>
                                         <img src={imagemProduto(p, loja?.temaId)} alt={p.nome} loading="lazy" />
-                                        <div><strong>{p.nome}</strong>{moeda(opcoesProduto(p).length ? Math.min(...opcoesProduto(p).map((o) => o.preco)) : p.preco)}</div>
+                                        <div><strong>{p.nome}</strong>{moeda(p.opcoes.length ? Math.min(...p.opcoes.map((o) => o.preco)) : p.preco)}</div>
                                         <button className="pg-botao redondo" aria-label={`Adicionar ${p.nome}`}
-                                            onClick={() => (opcoesProduto(p).length || adicionaisProduto(p).length) ? navigate(`/produto/${p.id}`) : adicionar(p, { loja })}>+</button>
+                                            onClick={() => (p.opcoes.length || p.adicionais.length) ? navigate(`/produto/${p.id}`) : adicionar(p, { loja })}>+</button>
                                     </div>
                                 ))}
                             </div>
