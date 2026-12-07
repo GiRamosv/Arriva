@@ -17,6 +17,11 @@ import {
   Plus,
   Menu,
   X,
+  CakeSlice,
+  Croissant,
+  Leaf,
+  Sandwich,
+  Utensils,
 } from "lucide-react";
 
 import "./Home.css";
@@ -26,10 +31,33 @@ import { Link, NavLink, useNavigate } from "react-router-dom";
 import { useAdicionar } from "../../components/useAdicionar";
 import { api } from "../../services/api";
 import { useApi } from "../../utils/useApi";
-import { moeda, imagemDoTema, corDoTema } from "../../utils/formatar";
+import { moeda, assetUrl, corDoTema } from "../../utils/formatar";
 import { imagemLoja, imagemProduto, lojaDisponivel } from "../../utils/enriquecer";
 import { useAuth } from "../../context/AuthContext";
 import { useCart } from "../../context/CartContext";
+import { VISOES, visaoAtual, salvarVisao } from "../../utils/visao";
+
+const TEMA_POR_ID = { 1: "padaria", 2: "lanches", 3: "comidas-tematicas", 4: "doces-e-sobremesas", 5: "comidas-saudaveis" };
+const ORDEM_CATEGORIAS_FIGMA = ["lanches", "comidas-saudaveis", "comidas-tematicas", "doces-e-sobremesas", "padaria"];
+const CATEGORIAS_FIGMA = {
+  lanches: { imagem: "hamburgueres-artesanais.jpg", cor: "#FF9847", Icone: Sandwich },
+  "comidas-saudaveis": { imagem: "bowls-e-ingredientes-frescos.jpg", cor: "#A3D970", Icone: Leaf },
+  "comidas-tematicas": { imagem: "combinado-nori.jpg", cor: "#67C9E6", Icone: Utensils, nome: "Restaurantes temáticos" },
+  "doces-e-sobremesas": { imagem: "bolos-e-confeitaria.jpg", cor: "#F99ACF", Icone: CakeSlice },
+  padaria: { imagem: "paes-e-croissants.jpg", cor: "#FFCB49", Icone: Croissant },
+};
+
+function slugDaCategoria(categoria) {
+  return categoria.slug || TEMA_POR_ID[categoria.id] || "lanches";
+}
+
+function imagemCategoriaHome(slug) {
+  return assetUrl(`/assets/figma/produtos/${CATEGORIAS_FIGMA[slug]?.imagem || CATEGORIAS_FIGMA.lanches.imagem}`);
+}
+
+function corCategoriaHome(slug, modoVisao) {
+  return modoVisao === "normal" ? (CATEGORIAS_FIGMA[slug]?.cor || "#FF9847") : corDoTema(slug);
+}
 
 export default function Home() {
   // Recupera a função de adicionar produtos ao carrinho
@@ -43,6 +71,11 @@ export default function Home() {
   const produtosReq = useApi(() => api.produtos(), []);
 
   const categorias = temasReq.dados || [];
+  const categoriasOrdenadas = [...categorias].sort((a, b) => {
+    const ordemA = ORDEM_CATEGORIAS_FIGMA.indexOf(slugDaCategoria(a));
+    const ordemB = ORDEM_CATEGORIAS_FIGMA.indexOf(slugDaCategoria(b));
+    return (ordemA < 0 ? 99 : ordemA) - (ordemB < 0 ? 99 : ordemB);
+  });
   const lojas = lojasReq.dados || [];
   const produtos = produtosReq.dados || [];
 
@@ -58,12 +91,20 @@ export default function Home() {
 
   // Controla o menu lateral em telas menores
   const [menuAberto, setMenuAberto] = useState(false);
+  const [visaoAberta, setVisaoAberta] = useState(false);
+  const [visao, setVisao] = useState(visaoAtual);
 
   // Controla a categoria selecionada
   const [categoriaSelecionada, setCategoriaSelecionada] = useState("Todas");
 
   // Controla a pesquisa
   const [pesquisa, setPesquisa] = useState("");
+
+  function escolherVisao(opcao) {
+    setVisao(opcao);
+    salvarVisao(opcao.id);
+    setVisaoAberta(false);
+  }
 
   // Lojas do tema selecionado (a pesquisa vai para a página /pesquisa)
   const lojasFiltradas = lojas.filter(
@@ -200,10 +241,21 @@ export default function Home() {
           </form>
 
           {/* Acessibilidade */}
-          <button className="accessibility-button">
-            <Eye size={15} />
-            <span>Visão normal</span>
-          </button>
+          <div className="home-vision">
+            <button className="accessibility-button" type="button" onClick={() => setVisaoAberta((aberta) => !aberta)} aria-haspopup="listbox" aria-expanded={visaoAberta}>
+              <Eye size={15} />
+              <span>{visao.nome}</span>
+            </button>
+            {visaoAberta && (
+              <ul className="home-vision-menu" role="listbox" aria-label="Modo de visão">
+                {VISOES.map((opcao) => (
+                  <li key={opcao.id}>
+                    <button type="button" role="option" aria-selected={visao.id === opcao.id} onClick={() => escolherVisao(opcao)}>{opcao.nome}</button>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
 
           {/* Endereço */}
           <button className="location-button">
@@ -212,12 +264,177 @@ export default function Home() {
             <ChevronDown size={14} />
           </button>
 
+          <button className="home-cart-button" onClick={() => navigate("/carrinho")} aria-label={`Abrir carrinho, ${itemCount} itens`}>
+            <ShoppingBag size={18} />
+            {itemCount > 0 && <span>{itemCount}</span>}
+          </button>
+
           {/* Perfil */}
           <button className="profile-button" onClick={() => navigate("/perfil")} aria-label="Abrir meu perfil">
             <span>{iniciais}</span>
             <ChevronDown size={14} />
           </button>
         </header>
+
+        {/* BANNER PRINCIPAL — Cardápio do Cliente */}
+        <section className="brand-banner home-hero">
+          <div className="brand-banner-text">
+            <span>SEU PRÓXIMO SABOR FAVORITO</span>
+            <h2>Sua fome, nossa prioridade! Peça agora e receba onde estiver.</h2>
+            <p>Descubra novos sabores e encontre seu próximo favorito.</p>
+            <Link className="home-hero-cta" to="/restaurantes">Explorar agora</Link>
+          </div>
+          <img src={`${import.meta.env.BASE_URL}assets/imagens/mascote.png`} alt="Mascote Arriva pronto para acompanhar seu pedido" />
+        </section>
+        {/* CATEGORIAS */}
+
+        <section className="categories-section">
+          <div className="section-heading home-category-heading">
+            <h2>Categorias</h2>
+            <Link to="/restaurantes">Ver todas <span aria-hidden="true">›</span></Link>
+          </div>
+
+          <div className="categories-grid">
+            {temasReq.carregando && <p className="pg-estado">Carregando categorias...</p>}
+            {temasReq.erro && (
+              <p className="pg-estado erro">
+                Não foi possível carregar as categorias. O servidor está ligado? ({temasReq.erro})
+              </p>
+            )}
+
+            {categoriasOrdenadas.map((categoria) => {
+              const slug = slugDaCategoria(categoria);
+              const { Icone } = CATEGORIAS_FIGMA[slug] || CATEGORIAS_FIGMA.lanches;
+              const nomeCategoria = CATEGORIAS_FIGMA[slug]?.nome || categoria.nome;
+              return (
+              <button
+                key={categoria.id}
+                className={`category-card ${
+                  categoriaSelecionada === categoria.id
+                    ? "category-selected"
+                    : ""
+                }`}
+                onClick={() => navigate(`/categoria/${categoria.slug}`)}
+                style={{ backgroundColor: corCategoriaHome(slug, visao.id) }}
+              >
+                <img src={imagemCategoriaHome(slug)} alt="" loading="lazy" />
+                <span className="category-card-caption">
+                  <Icone aria-hidden="true" />
+                  <span>{nomeCategoria}</span>
+                </span>
+              </button>
+              );
+            })}
+          </div>
+        </section>
+
+        <section className="favorites-callout" aria-label="Seus favoritos">
+          <div><span className="favorites-heart" aria-hidden="true">♥</span><div><strong>Seus favoritos sempre à mão</strong><p>Acesse rapidamente as lojas e os produtos que você salvou.</p></div></div>
+          <Link to="/favoritos">Ver favoritos <span aria-hidden="true">→</span></Link>
+        </section>
+
+        {/* PRODUTOS */}
+
+        <section className="products-section" id="produtos">
+          <div className="section-heading">
+            <div>
+              <h2>Sabores para todos os momentos</h2>
+
+              <p>
+                Uma seleção de pratos, lanches e delícias das nossas categorias.
+              </p>
+            </div>
+
+            <span className="products-count">
+              {produtosFiltrados.length} opções disponíveis
+            </span>
+          </div>
+
+          {produtosFiltrados.length > 0 ? (
+            <div className="products-grid">
+              {produtosFiltrados.map((produto) => (
+                <article className="product-card" key={produto.id}>
+                  <img
+                    className="product-image"
+                    src={imagemProduto(produto, lojaDe(produto)?.temaId)}
+                    alt={produto.nome}
+                    loading="lazy"
+                  />
+
+                  <div className="product-information">
+                    <h3>{produto.nome}</h3>
+
+                    <p className="product-description">
+                      {lojaDe(produto)?.nome} · {produto.descricao}
+                    </p>
+
+                    <div className="product-bottom">
+                      <strong>{moeda(produto.preco)}</strong>
+
+                      <button
+                        className="add-product-button"
+                        onClick={() => aoAdicionar(produto)}
+                        aria-label={`Adicionar ${produto.nome} ao carrinho`}
+                      >
+                        <Plus />
+                      </button>
+                    </div>
+                  </div>
+                </article>
+              ))}
+            </div>
+          ) : (
+            <div className="empty-products">
+              <ShoppingBag />
+
+              <h3>{produtosReq.carregando ? "Carregando produtos..." : produtosReq.erro ? "Não foi possível carregar os produtos." : "Nenhum produto encontrado."}</h3>
+
+              {produtosReq.erro && <p>{produtosReq.erro}</p>}
+
+              {!produtosReq.carregando && !produtosReq.erro && <p>Experimente pesquisar por outro sabor.</p>}
+            </div>
+          )}
+        </section>
+
+        {/* RESTAURANTES */}
+
+        <section className="products-section" id="restaurantes">
+          <div className="section-heading">
+            <div>
+              <h2>Restaurantes</h2>
+
+              <p>Escolha uma loja para ver o cardápio completo.</p>
+            </div>
+
+            <Link to="/restaurantes" className="products-count">
+              Ver todos →
+            </Link>
+          </div>
+
+          <div className="lojas-grid">
+            {lojasReq.carregando && <p className="pg-estado">Carregando restaurantes...</p>}
+            {lojasReq.erro && <p className="pg-estado erro">Não foi possível carregar os restaurantes. ({lojasReq.erro})</p>}
+            {!lojasReq.carregando && !lojasReq.erro && lojasFiltradas.length === 0 && <p className="pg-estado">Nenhum restaurante encontrado nesta categoria.</p>}
+            {lojasFiltradas.map((loja) => (
+              <Link to={`/loja/${loja.id}`} className="loja-card" key={loja.id}>
+                <img src={imagemLoja(loja)} alt={loja.nome} loading="lazy" />
+
+                <div className="loja-card-info">
+                  <h3>{loja.nome}</h3>
+                  <p>{loja.descricao}</p>
+
+                  <div className="loja-card-meta">
+                    <span>⭐ {loja.avaliacao}</span>
+                    <span>{loja.tempoEntrega}</span>
+                    <span>
+                      {loja.taxaEntrega === 0 ? "Grátis" : moeda(loja.taxaEntrega)}
+                    </span>
+                  </div>
+                </div>
+              </Link>
+            ))}
+          </div>
+        </section>
 
         {/* BENEFÍCIOS E CUPONS */}
 
@@ -297,167 +514,6 @@ export default function Home() {
               </div>
             </article>
           </div>
-        </section>
-
-        {/* BANNER INSTITUCIONAL */}
-
-        <section className="brand-banner">
-          <div className="brand-banner-text">
-            <span>SEU PRÓXIMO SABOR FAVORITO</span>
-
-            <h2>
-              Quando a fome chama,
-              <br />a gente Arriva!
-            </h2>
-
-            <p>Conectando você aos sabores que fazem seu dia melhor.</p>
-          </div>
-
-          <img
-            src={`${import.meta.env.BASE_URL}assets/logo/logo-arriva.png`}
-            alt="Arriva - sua próxima experiência favorita"
-          />
-        </section>
-
-        {/* CATEGORIAS */}
-
-        <section className="categories-section">
-          <div className="section-heading">
-            <div>
-              <h2>Explore as categorias</h2>
-
-              <p>Escolha uma categoria e encontre seu próximo favorito.</p>
-            </div>
-          </div>
-
-          <div className="categories-grid">
-            {temasReq.carregando && <p className="pg-estado">Carregando categorias...</p>}
-            {temasReq.erro && (
-              <p className="pg-estado erro">
-                Não foi possível carregar as categorias. O servidor está ligado? ({temasReq.erro})
-              </p>
-            )}
-
-            {categorias.map((categoria) => (
-              <button
-                key={categoria.id}
-                className={`category-card ${
-                  categoriaSelecionada === categoria.id
-                    ? "category-selected"
-                    : ""
-                }`}
-                onClick={() => navigate(`/categoria/${categoria.slug}`)}
-                style={{ backgroundColor: corDoTema(categoria.id) }}
-              >
-                <img src={imagemDoTema(categoria.id)} alt={categoria.nome} />
-
-                <span>{categoria.nome}</span>
-              </button>
-            ))}
-          </div>
-        </section>
-
-        {/* RESTAURANTES */}
-
-        <section className="products-section" id="restaurantes">
-          <div className="section-heading">
-            <div>
-              <h2>Restaurantes</h2>
-
-              <p>Escolha uma loja para ver o cardápio completo.</p>
-            </div>
-
-            <Link to="/restaurantes" className="products-count">
-              Ver todos →
-            </Link>
-          </div>
-
-          <div className="lojas-grid">
-            {lojasReq.carregando && <p className="pg-estado">Carregando restaurantes...</p>}
-            {lojasReq.erro && <p className="pg-estado erro">Não foi possível carregar os restaurantes. ({lojasReq.erro})</p>}
-            {!lojasReq.carregando && !lojasReq.erro && lojasFiltradas.length === 0 && <p className="pg-estado">Nenhum restaurante encontrado nesta categoria.</p>}
-            {lojasFiltradas.map((loja) => (
-              <Link to={`/loja/${loja.id}`} className="loja-card" key={loja.id}>
-                <img src={imagemLoja(loja)} alt={loja.nome} loading="lazy" />
-
-                <div className="loja-card-info">
-                  <h3>{loja.nome}</h3>
-                  <p>{loja.descricao}</p>
-
-                  <div className="loja-card-meta">
-                    <span>⭐ {loja.avaliacao}</span>
-                    <span>{loja.tempoEntrega}</span>
-                    <span>
-                      {loja.taxaEntrega === 0 ? "Grátis" : moeda(loja.taxaEntrega)}
-                    </span>
-                  </div>
-                </div>
-              </Link>
-            ))}
-          </div>
-        </section>
-
-        {/* PRODUTOS */}
-
-        <section className="products-section" id="produtos">
-          <div className="section-heading">
-            <div>
-              <h2>Sabores para todos os momentos</h2>
-
-              <p>
-                Uma seleção de pratos, lanches e delícias das nossas categorias.
-              </p>
-            </div>
-
-            <span className="products-count">
-              {produtosFiltrados.length} opções disponíveis
-            </span>
-          </div>
-
-          {produtosFiltrados.length > 0 ? (
-            <div className="products-grid">
-              {produtosFiltrados.map((produto) => (
-                <article className="product-card" key={produto.id}>
-                  <img
-                    className="product-image"
-                    src={imagemProduto(produto, lojaDe(produto)?.temaId)}
-                    alt={produto.nome}
-                    loading="lazy"
-                  />
-
-                  <div className="product-information">
-                    <h3>{produto.nome}</h3>
-
-                    <p className="product-description">
-                      {lojaDe(produto)?.nome} · {produto.descricao}
-                    </p>
-
-                    <div className="product-bottom">
-                      <strong>{moeda(produto.preco)}</strong>
-
-                      <button
-                        className="add-product-button"
-                        onClick={() => aoAdicionar(produto)}
-                        aria-label={`Adicionar ${produto.nome} ao carrinho`}
-                      >
-                        <Plus />
-                      </button>
-                    </div>
-                  </div>
-                </article>
-              ))}
-            </div>
-          ) : (
-            <div className="empty-products">
-              <ShoppingBag />
-
-              <h3>{produtosReq.carregando ? "Carregando produtos..." : produtosReq.erro ? "Não foi possível carregar os produtos." : "Nenhum produto encontrado."}</h3>
-
-              {produtosReq.erro && <p>{produtosReq.erro}</p>}
-
-              {!produtosReq.carregando && !produtosReq.erro && <p>Experimente pesquisar por outro sabor.</p>}
-            </div>
-          )}
         </section>
 
         {/* RODAPÉ */}

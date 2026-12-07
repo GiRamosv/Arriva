@@ -1,6 +1,6 @@
 
 import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { Eye, EyeOff } from "lucide-react";
 import { useAuth } from "../../context/AuthContext";
 
@@ -13,6 +13,8 @@ export default function Login() {
     const [mostrarSenha, setMostrarSenha] = useState(false);
 
     const navigate = useNavigate();
+    const location = useLocation();
+    const perfilLoja = new URLSearchParams(location.search).get("perfil") === "loja";
     const { entrar } = useAuth();
     const [email, setEmail] = useState("");
     const [senha, setSenha] = useState("");
@@ -21,14 +23,14 @@ export default function Login() {
     // Valida o login (simulado) e entra no app
     function enviar(event) {
         event.preventDefault();
-        const resultado = entrar(email, senha);
+        const resultado = entrar(email, senha, perfilLoja ? "loja" : "cliente");
 
         if (!resultado.ok) {
             setErro(resultado.mensagem);
             return;
         }
 
-        navigate("/home", { replace: true });
+        navigate(perfilLoja ? "/loja/painel" : "/home", { replace: true });
     }
 
     return (
@@ -43,7 +45,7 @@ export default function Login() {
                 {/* Links superiores */}
                 <div className="auth-topbar">
 
-                    <Link to="/">
+                    <Link to="/acesso">
                         ← Voltar ao início
                     </Link>
 
@@ -57,16 +59,15 @@ export default function Login() {
                 <section className="auth-content">
 
                     <p className="auth-eyebrow">
-                        Sua conta Arriva
+                        {perfilLoja ? "Acesso da sua loja" : "Sua conta Arriva"}
                     </p>
 
                     <h1>
-                        Que bom ter você de volta!
+                        {perfilLoja ? "Que bom ter sua loja de volta!" : "Que bom ter você de volta!"}
                     </h1>
 
                     <p className="auth-description">
-                        Entre para pedir seus favoritos e
-                        descobrir novos sabores.
+                        {perfilLoja ? "Entre para acompanhar seus pedidos, produtos e o movimento da loja." : "Entre para pedir seus favoritos e descobrir novos sabores."}
                     </p>
 
                     <form
@@ -177,7 +178,7 @@ export default function Login() {
 
                         <p>Ainda não tem uma conta?</p>
 
-                        <Link to="/cadastro" className="auth-link">
+                        <Link to={`/cadastro${perfilLoja ? "?perfil=loja" : ""}`} className="auth-link">
                             Cadastre-se
                         </Link>
 

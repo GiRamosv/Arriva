@@ -1,15 +1,18 @@
 
 import { useState } from "react";
 import { Eye, EyeOff, CheckCircle } from "lucide-react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
 import AuthSidebar from "../../components/Authsidebar";
 import { salvarVisao, modoParaCadastro } from "../../utils/visao";
+import CadastroLoja from "./CadastroLoja";
 import "./Cadastro.css";
 
 export default function Cadastro() {
 // Permite navegar entre as páginas
 const navigate = useNavigate();
+    const location = useLocation();
+    const perfilLoja = new URLSearchParams(location.search).get("perfil") === "loja";
     const { cadastrar } = useAuth();
     const [erro, setErro] = useState("");
     // Controla a etapa atual
@@ -22,6 +25,8 @@ const navigate = useNavigate();
     // Guarda os dados pessoais
     const [dados, setDados] = useState({
         nome: "",
+        nomeLoja: "",
+        categoriaLoja: "",
         email: "",
         telefone: "",
         senha: "",
@@ -66,7 +71,9 @@ function finalizarCadastro() {
         email: dados.email,
         telefone: dados.telefone,
         senha: dados.senha,
-        acessibilidade: { daltonico, tipoDaltonismo }
+        acessibilidade: { daltonico, tipoDaltonismo },
+        tipoConta: perfilLoja ? "loja" : "cliente",
+        dadosLoja: perfilLoja ? { nome: dados.nomeLoja, categoria: dados.categoriaLoja } : undefined
     });
 
     if (!resultado.ok) {
@@ -76,8 +83,11 @@ function finalizarCadastro() {
     }
 
     salvarVisao(modoParaCadastro(daltonico, tipoDaltonismo));
-    navigate("/home", { replace: true });
+    navigate(perfilLoja ? "/loja/painel" : "/home", { replace: true });
 }
+
+    // O cadastro de loja tem formulário próprio, conforme o frame do Figma.
+    if (perfilLoja) return <CadastroLoja />;
 
     return (
 
@@ -89,7 +99,7 @@ function finalizarCadastro() {
 
                 <div className="auth-topbar">
 
-                    <Link to="/">← Voltar ao início</Link>
+                    <Link to="/acesso">← Voltar ao início</Link>
 
                     <a href="mailto:suporte@arriva.com">Precisa de ajuda?</a>
 
@@ -130,13 +140,13 @@ function finalizarCadastro() {
                         <>
 
                             <p className="auth-eyebrow">
-                                FAÇA PARTE DO ARRIVA
+                                {perfilLoja ? "CADASTRE SUA LOJA NO ARRIVA" : "FAÇA PARTE DO ARRIVA"}
                             </p>
 
-                            <h1>Seu próximo favorito espera.</h1>
+                            <h1>{perfilLoja ? "Sua loja merece chegar mais longe." : "Seu próximo favorito espera."}</h1>
 
                             <p className="auth-description">
-                                Crie sua conta. É rápido, fácil e do seu jeito.
+                                {perfilLoja ? "Crie o acesso da sua loja para acompanhar pedidos e seu cardápio." : "Crie sua conta. É rápido, fácil e do seu jeito."}
                             </p>
 
                             {erro && (
@@ -147,15 +157,29 @@ function finalizarCadastro() {
 
                             <form className="auth-form" onSubmit={avancarEtapa}>
 
+                                {perfilLoja && <>
+                                    <div className="auth-field">
+                                        <label htmlFor="cadastro-nome-loja">Nome da loja</label>
+                                        <input id="cadastro-nome-loja" name="nomeLoja" type="text" placeholder="Como seus clientes conhecem a loja?" value={dados.nomeLoja} onChange={atualizarDados} required />
+                                    </div>
+                                    <div className="auth-field">
+                                        <label htmlFor="cadastro-categoria-loja">Categoria principal</label>
+                                        <select id="cadastro-categoria-loja" name="categoriaLoja" value={dados.categoriaLoja} onChange={atualizarDados} required>
+                                            <option value="" disabled>Selecione uma categoria</option>
+                                            <option>Padaria</option><option>Lanches</option><option>Comidas temáticas</option><option>Doces e sobremesas</option><option>Comidas saudáveis</option>
+                                        </select>
+                                    </div>
+                                </>}
+
                                 <div className="auth-field">
 
-                                    <label htmlFor="nome">Nome completo</label>
+                                    <label htmlFor="nome">{perfilLoja ? "Nome da pessoa responsável" : "Nome completo"}</label>
 
                                     <input
                                         id="nome"
                                         name="nome"
                                         type="text"
-                                        placeholder="Como podemos chamar você?"
+                                        placeholder={perfilLoja ? "Quem vai administrar a loja?" : "Como podemos chamar você?"}
                                         value={dados.nome}
                                         onChange={atualizarDados}
                                         required
@@ -280,7 +304,7 @@ function finalizarCadastro() {
 
                                 <p>Já tem uma conta?</p>
 
-                                <Link to="/login" className="auth-link">
+                                <Link to={`/login${perfilLoja ? "?perfil=loja" : ""}`} className="auth-link">
                                     Entrar
                                 </Link>
 
@@ -463,15 +487,15 @@ function finalizarCadastro() {
 
                             <CheckCircle size={55} />
 
-                            <h1>Tudo pronto!</h1>
+                            <h1>{perfilLoja ? "Acesso da loja criado!" : "Tudo pronto!"}</h1>
 
                             <p>
-                                Obrigado por fazer parte do Arriva!
+                                {perfilLoja ? "Sua área de loja já está disponível para demonstração." : "Obrigado por fazer parte do Arriva!"}
                             </p>
 
                             <button
                                 className="auth-primary-button"
-                                onClick={() => navigate("/login", { replace: true })}
+                                onClick={() => navigate(`/login?perfil=${perfilLoja ? "loja" : "cliente"}`, { replace: true })}
                             >
                                 Ir para o login
                             </button>

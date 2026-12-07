@@ -8,6 +8,7 @@ import {
 import { api } from "../../services/api";
 import { useApi } from "../../utils/useApi";
 import { moeda } from "../../utils/formatar";
+import { useAuth } from "../../context/AuthContext";
 import { CHAVE_DISPONIBILIDADE_LOJAS, imagemLoja, imagemProduto, lojaDisponivel } from "../../utils/enriquecer";
 import "./PainelLoja.css";
 
@@ -60,6 +61,7 @@ function urlImagemLocal(file) {
 }
 
 function useCatalogoLoja() {
+    const { usuario } = useAuth();
     const lojasReq = useApi(() => api.lojas(), []);
     const produtosReq = useApi(() => api.produtos(), []);
     const lojas = lojasReq.dados || [];
@@ -74,12 +76,14 @@ function useCatalogoLoja() {
     ];
     const perfis = lerJson("arriva-lojas-perfil", {});
     const perfil = loja ? perfis[String(loja.id)] || {} : {};
-    const lojaComPerfil = loja ? { ...loja, ...perfil } : null;
+    const dadosDaConta = usuario?.tipoConta === "loja" ? usuario.dadosLoja : null;
+    const lojaComPerfil = loja ? { ...loja, ...perfil, ...(dadosDaConta || {}) } : null;
     return { lojas, loja: lojaComPerfil, produtos, lojasReq, produtosReq };
 }
 
 function PainelLayout({ children }) {
     const navigate = useNavigate();
+    const { definirPerfilAtivo } = useAuth();
     const [menuAberto, setMenuAberto] = useState(false);
     const { loja, lojasReq } = useCatalogoLoja();
     const [busca, setBusca] = useState("");
@@ -100,7 +104,7 @@ function PainelLayout({ children }) {
                     <button className="painel-menu-mobile" onClick={() => setMenuAberto(true)} aria-label="Abrir menu"><Menu /></button>
                     <form className="painel-search" onSubmit={pesquisar}><Search size={17} /><input value={busca} onChange={(e) => setBusca(e.target.value)} placeholder="Buscar pedidos ou produtos..." /></form>
                     <span className="painel-loja-header"><Store size={16} /> {nome} · Loja</span>
-                    <Link className="painel-cliente" to="/conta"><UserRound size={16} /> Cliente <ChevronDown size={14} /></Link>
+                    <button className="painel-cliente" type="button" onClick={() => { definirPerfilAtivo("cliente"); navigate("/home", { replace: true }); }} aria-label="Voltar para o perfil cliente"><UserRound size={16} /> Cliente <ChevronDown size={14} /></button>
                 </header>
                 {lojasReq.erro && <p className="painel-aviso">Não foi possível carregar a loja da API: {lojasReq.erro}</p>}
                 {children}

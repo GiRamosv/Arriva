@@ -1,4 +1,4 @@
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import AppLayout from "../../components/AppLayout";
 import { useAuth } from "../../context/AuthContext";
 
@@ -28,7 +28,12 @@ function Bloco({ titulo, itens }) {
 }
 
 export default function Conta() {
-    const { usuario } = useAuth();
+    const { usuario, definirPerfilAtivo } = useAuth();
+    const navigate = useNavigate();
+    function abrirPainelLoja() {
+        definirPerfilAtivo("loja");
+        navigate("/loja/painel", { replace: true });
+    }
     return (
         <AppLayout>
             <div className="cardapio-topo">
@@ -53,7 +58,7 @@ export default function Conta() {
             <section className="conta-loja">
                 <h2>Quer gerenciar uma loja?</h2>
                 <p>O painel da loja é separado da sua conta de cliente.</p>
-                <button className="pg-botao claro" disabled title="Disponível na etapa 3">Ir para o painel da loja</button>
+                <button className="pg-botao claro" type="button" onClick={abrirPainelLoja}>Ir para o painel da loja</button>
             </section>
         </AppLayout>
     );

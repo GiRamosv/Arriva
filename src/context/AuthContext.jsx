@@ -6,6 +6,7 @@ const AuthContext = createContext(null);
 
 const CHAVE_USUARIOS = "arriva-usuarios";
 const CHAVE_SESSAO = "arriva-sessao";
+const CHAVE_PERFIL = "arriva-perfil-ativo";
 
 function lerUsuarios() {
     try {
@@ -25,15 +26,25 @@ function lerSessao() {
 
 export function AuthProvider({ children }) {
     const [usuario, setUsuario] = useState(lerSessao);
+    const [perfilAtivo, setPerfilAtivoEstado] = useState(() => {
+        try { return localStorage.getItem(CHAVE_PERFIL) || "cliente"; } catch { return "cliente"; }
+    });
+
+    function definirPerfilAtivo(perfil) {
+        const novoPerfil = perfil === "loja" ? "loja" : "cliente";
+        try { localStorage.setItem(CHAVE_PERFIL, novoPerfil); } catch { /* armazenamento indisponível */ }
+        setPerfilAtivoEstado(novoPerfil);
+    }
 
     function iniciarSessao(dados) {
         // Nunca guarda a senha na sessão
         const { senha, ...publico } = dados; // eslint-disable-line no-unused-vars
         localStorage.setItem(CHAVE_SESSAO, JSON.stringify(publico));
         setUsuario(publico);
+        definirPerfilAtivo(dados.tipoConta);
     }
 
-    function cadastrar({ nome, email, telefone, senha, acessibilidade }) {
+    function cadastrar({ nome, email, telefone, senha, acessibilidade, tipoConta = "cliente", dadosLoja }) {
         const usuarios = lerUsuarios();
         const emailLimpo = email.trim().toLowerCase();
 
@@ -41,19 +52,23 @@ export function AuthProvider({ children }) {
             return { ok: false, mensagem: "Já existe uma conta com esse e-mail." };
         }
 
-        const novo = { id: Date.now(), nome, email: emailLimpo, telefone, senha, acessibilidade };
+        const novo = { id: Date.now(), nome, email: emailLimpo, telefone, senha, acessibilidade, tipoConta, dadosLoja };
         localStorage.setItem(CHAVE_USUARIOS, JSON.stringify([...usuarios, novo]));
         iniciarSessao(novo);
         return { ok: true };
     }
 
-    function entrar(email, senha) {
+    function entrar(email, senha, perfil = "cliente") {
         const encontrado = lerUsuarios().find(
             (u) => u.email === email.trim().toLowerCase() && u.senha === senha
         );
 
         if (!encontrado) {
             return { ok: false, mensagem: "E-mail ou senha incorretos." };
+        }
+
+        if ((encontrado.tipoConta || "cliente") !== perfil) {
+            return { ok: false, mensagem: `Este e-mail está cadastrado como ${encontrado.tipoConta === "loja" ? "loja" : "cliente"}. Use o perfil correspondente.` };
         }
 
         iniciarSessao(encontrado);
@@ -81,7 +96,7 @@ export function AuthProvider({ children }) {
     }
 
     return (
-        <AuthContext.Provider value={{ usuario, cadastrar, entrar, sair, alterarSenha, excluirConta }}>
+        <AuthContext.Provider value={{ usuario, perfilAtivo, definirPerfilAtivo, cadastrar, entrar, sair, alterarSenha, excluirConta }}>
             {children}
         </AuthContext.Provider>
     );

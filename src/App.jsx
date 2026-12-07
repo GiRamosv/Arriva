@@ -8,6 +8,7 @@ import RotaProtegida from "./components/RotaProtegida";
 // Páginas de autenticação
 import Login from "./pages/Login/Login";
 import Cadastro from "./pages/Cadastro/Cadastro";
+import Entrada, { EscolhaPerfil } from "./pages/Entrada/Entrada";
 import RecuperarSenha from "./pages/RecuperarSenha/RecuperarSenha";
 
 // Páginas principais
@@ -47,7 +48,8 @@ function App() {
         <HashRouter>
           <Routes>
             {/* Página inicial: Login */}
-            <Route path="/" element={<Navigate to="/login" replace />} />
+            <Route path="/" element={<Entrada />} />
+            <Route path="/acesso" element={<EscolhaPerfil />} />
 
             {/* Páginas públicas */}
             <Route path="/login" element={<Login />} />

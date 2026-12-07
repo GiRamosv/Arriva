@@ -12,12 +12,12 @@ const imagensPorTema = {
     1: "/assets/figma/produtos/croissant-de-manteiga.jpg",
     2: "/assets/figma/produtos/hub-classico.jpg",
     3: "/assets/figma/produtos/combinado-nori.jpg",
-    4: "/assets/figma/produtos/bolo-trufado-fatia.jpg",
+    4: "/assets/figma/produtos/bolos-e-confeitaria.jpg",
     5: "/assets/figma/produtos/bowl-de-quinoa.jpg",
     padaria: "/assets/figma/produtos/croissant-de-manteiga.jpg",
     lanches: "/assets/figma/produtos/hub-classico.jpg",
     "comidas-tematicas": "/assets/figma/produtos/combinado-nori.jpg",
-    "doces-e-sobremesas": "/assets/figma/produtos/bolo-trufado-fatia.jpg",
+    "doces-e-sobremesas": "/assets/figma/produtos/bolos-e-confeitaria.jpg",
     "comidas-saudaveis": "/assets/figma/produtos/bowl-de-quinoa.jpg"
 };
 
@@ -41,4 +41,16 @@ export function assetUrl(caminho) {
 }
 
 export const imagemDoTema = (temaId) => assetUrl(imagensPorTema[temaId] || imagensPorTema[2]);
-export const corDoTema = (temaId) => coresPorTema[temaId] || "#641A91";
+const coresAcessiveisPorVisao = {
+    protanopia: { padaria: "#D09A37", lanches: "#CA7043", "comidas-tematicas": "#397C9E", "doces-e-sobremesas": "#A66D28", "comidas-saudaveis": "#2D7282" },
+    deuteranopia: { padaria: "#D09A37", lanches: "#CA7043", "comidas-tematicas": "#397C9E", "doces-e-sobremesas": "#A66D28", "comidas-saudaveis": "#2D7282" },
+    tritanopia: { padaria: "#CE8B32", lanches: "#C76555", "comidas-tematicas": "#4A8064", "doces-e-sobremesas": "#B45E69", "comidas-saudaveis": "#36745C" },
+    acromatopsia: { padaria: "#E1E1E1", lanches: "#C9C9C9", "comidas-tematicas": "#B0B0B0", "doces-e-sobremesas": "#D6D6D6", "comidas-saudaveis": "#A3A3A3" },
+    "alto-contraste": { padaria: "#F2C14E", lanches: "#D97A32", "comidas-tematicas": "#2D78A5", "doces-e-sobremesas": "#A45622", "comidas-saudaveis": "#28795D" }
+};
+
+export function corDoTema(temaId) {
+    const tema = String(temaId || "").toLowerCase();
+    const visao = typeof document === "undefined" ? "normal" : document.documentElement.dataset.visao;
+    return coresAcessiveisPorVisao[visao]?.[tema] || coresPorTema[temaId] || "#641A91";
+}

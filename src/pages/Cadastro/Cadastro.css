@@ -688,3 +688,4 @@
         grid-template-columns: 1fr;
     }
 }
+.auth-field select { width:100%; min-height:46px; padding:0 13px; border:1px solid #DED3E4; border-radius:9px; background:#fff; color:#352642; font:inherit; }

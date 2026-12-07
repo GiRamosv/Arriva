@@ -7,6 +7,7 @@ import {
   ArrowRight, Menu, X, Check
 } from "lucide-react";
 import "./Perfil.css";
+import { useAuth } from "../../context/AuthContext";
 
 function Sidebar({ menuAberto, fecharMenu }) {
   const links = [
@@ -59,7 +60,12 @@ function Sidebar({ menuAberto, fecharMenu }) {
 export default function Perfil() {
   const navigate = useNavigate();
   const [menuAberto, setMenuAberto] = useState(false);
-  const [tipoConta, setTipoConta] = useState("cliente");
+  const { usuario, perfilAtivo, definirPerfilAtivo } = useAuth();
+
+  function trocarPerfil(perfil) {
+    definirPerfilAtivo(perfil);
+    navigate(perfil === "loja" ? "/loja/painel" : "/home", { replace: true });
+  }
 
   return (
     <div className="perfil-app">
@@ -108,11 +114,11 @@ export default function Perfil() {
           </div>
 
           <div className="perfil-account-toggle" aria-label="Tipo de conta">
-            <button className={tipoConta === "cliente" ? "selected" : ""} onClick={() => setTipoConta("cliente")}>
-              {tipoConta === "cliente" && <Check size={13} />} Cliente
+            <button className={perfilAtivo === "cliente" ? "selected" : ""} onClick={() => trocarPerfil("cliente")}>
+              {perfilAtivo === "cliente" && <Check size={13} />} Cliente
             </button>
-            <button className={tipoConta === "loja" ? "selected" : ""} onClick={() => setTipoConta("loja")}>
-              {tipoConta === "loja" && <Check size={13} />} Loja
+            <button className={perfilAtivo === "loja" ? "selected" : ""} onClick={() => trocarPerfil("loja")}>
+              {perfilAtivo === "loja" && <Check size={13} />} Loja
             </button>
           </div>
         </section>
@@ -124,9 +130,9 @@ export default function Perfil() {
             alt="Foto de perfil de Mariana Costa"
           />
           <div className="perfil-hero-info">
-            <h2>Mariana Costa</h2>
-            <p>mariana.costa@email.com · +55 11 98765-4321</p>
-            <span>✓ Cliente · Arriva+ desde 2023</span>
+            <h2>{usuario?.nome || "Sua conta Arriva"}</h2>
+            <p>{usuario?.email || "Acesse seus dados e preferências"}{usuario?.telefone ? ` · ${usuario.telefone}` : ""}</p>
+            <span>✓ Perfil {perfilAtivo === "loja" ? "Loja" : "Cliente"} · Arriva</span>
           </div>
           <button className="perfil-edit-button" onClick={() => navigate("/configuracoes")}>
             Editar perfil
