@@ -3,7 +3,17 @@
 .auth-sidebar {
     width: 235px;
     min-width: 235px;
-    min-height: 100vh;
+
+    
+    /* Fica fixa na tela enquanto o conteúdo ao lado rola */   
+
+
+    position: sticky;
+    top: 0;
+    align-self: flex-start;
+    height: 100vh;
+    height: 100dvh;
+    overflow-y: auto;
 
     background: #290B43;
 

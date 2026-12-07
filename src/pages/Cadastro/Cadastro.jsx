@@ -91,7 +91,7 @@ function finalizarCadastro() {
 
     return (
 
-        <div className="auth-layout">
+        <div className="auth-layout cadastro-page">
 
             <AuthSidebar />
 
