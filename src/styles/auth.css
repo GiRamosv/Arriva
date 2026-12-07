@@ -2,6 +2,7 @@
 /* Estrutura geral */
 .auth-layout {
     min-height: 100vh;
+    min-height: 100dvh;
     display: flex;
     background: #FCF7FB;
 }

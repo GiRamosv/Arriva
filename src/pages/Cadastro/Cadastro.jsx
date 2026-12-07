@@ -1,7 +1,7 @@
 
 import { useState } from "react";
-import { Eye, EyeOff, CheckCircle } from "lucide-react";
-import { useNavigate } from "react-router-dom";
+import { Eye, EyeOff } from "lucide-react";
+import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
 import AuthSidebar from "../../components/Authsidebar";
 import { salvarVisao, modoParaCadastro } from "../../utils/visao";
@@ -81,7 +81,7 @@ function finalizarCadastro() {
 
     return (
 
-        <div className="auth-layout">
+        <div className="auth-layout cadastro-page">
 
             <AuthSidebar />
 
@@ -448,33 +448,6 @@ function finalizarCadastro() {
                                 Suas preferências serão utilizadas para
                                 personalizar a experiência visual do Arriva.
                             </p>
-
-                        </div>
-
-                    )}
-
-                    {/* ==================================
-                        TELA DE CONCLUSÃO
-                    ================================== */}
-
-                    {concluido && (
-
-                        <div className="cadastro-success">
-
-                            <CheckCircle size={55} />
-
-                            <h1>Tudo pronto!</h1>
-
-                            <p>
-                                Obrigado por fazer parte do Arriva!
-                            </p>
-
-                            <button
-                                className="auth-primary-button"
-                                onClick={() => window.location.href = `${import.meta.env.BASE_URL}login`}
-                            >
-                                Ir para o login
-                            </button>
 
                         </div>
 

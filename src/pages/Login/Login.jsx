@@ -41,11 +41,7 @@ export default function Login() {
             <main className="auth-main">
 
                 {/* Links superiores */}
-                <div className="auth-topbar">
-
-                    <a href={`${import.meta.env.BASE_URL}login`}>
-                        ← Voltar ao início
-                    </a>
+                <div className="auth-topbar" style={{ justifyContent: "flex-end" }}>
 
                     <a href="mailto:suporte@arriva.com">
                         Precisa de ajuda?
